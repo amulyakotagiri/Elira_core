@@ -1,4 +1,9 @@
+
 from kernel.state import KernelState
+
+from services.logger.logger import Logger
+from services.registry.registry import ServiceRegistry
+from services.event_bus.event_bus import EventBus
 
 
 class Kernel:
@@ -7,38 +12,59 @@ class Kernel:
     def __init__(self):
         self.name = "ELIRA Kernel"
         self.version = "0.1.0"
+
         self._state = KernelState.STOPPED
 
-    def start(self):
-        """Start the ELIRA Kernel."""
+        self.registry = ServiceRegistry()
 
+        self.logger = Logger()
+
+        self.event_bus = EventBus()
+        self.registry.register(self.logger)
+        self.registry.register(self.event_bus)
+
+    def start(self):
         if self._state == KernelState.RUNNING:
-            print("Kernel is already running.")
+            self.logger.warning("Kernel is already running.")
             return
 
         self._state = KernelState.STARTING
-        print("Starting ELIRA Kernel...")
 
-        # Future initialization will happen here.
+        self.logger.start()
+        self.event_bus.start()
+
+        self.logger.info("Starting ELIRA Kernel...")
 
         self._state = KernelState.RUNNING
-        print("ELIRA Kernel is running.")
+
+        self.logger.info("ELIRA Kernel is running.")
 
     def status(self):
         """Return the current state of the kernel."""
         return self._state
 
     def stop(self):
-        """Stop the ELIRA Kernel."""
-
         if self._state == KernelState.STOPPED:
-            print("Kernel is already stopped.")
+            self.logger.warning("Kernel is already stopped.")
             return
 
         self._state = KernelState.STOPPING
-        print("Stopping ELIRA Kernel...")
 
-        # Future shutdown logic will happen here.
+        self.logger.info("Stopping ELIRA Kernel...")
+
+        self.event_bus.stop()
+
+        self.logger.stop()
 
         self._state = KernelState.STOPPED
-        print("ELIRA Kernel stopped.")
+
+    def info(self):
+        return {
+            "name": self.name,
+            "version": self.version,
+            "state": self._state.value,
+            "services": [
+                service.__name__
+                for service in self.registry.list_services()
+        ],
+    }

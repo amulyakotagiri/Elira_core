@@ -6,6 +6,7 @@ def main():
 
     kernel.start()
     print(kernel.status())
+    print(kernel.info())
     kernel.stop()
 
 
