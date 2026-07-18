@@ -24,18 +24,18 @@ class Workspace:
     def start(self):
             """Start the workspace."""
 
-            if self.state == WorkspaceState.RUNNING:
+            if self.state == WorkspaceState.ACTIVE:
                 return
             self.state = WorkspaceState.LOADING
 
             # Future initialization goes here.
 
-            self.state = WorkspaceState.RUNNING
+            self.state = WorkspaceState.ACTIVE
 
     def pause(self):
                 """Pause the workspace."""
 
-                if self.state != WorkspaceState.RUNNING:
+                if self.state != WorkspaceState.ACTIVE:
                     return
 
                 self.state = WorkspaceState.PAUSED
@@ -46,7 +46,7 @@ class Workspace:
                 if self.state != WorkspaceState.PAUSED:
                     return
 
-                self.state = WorkspaceState.RUNNING
+                self.state = WorkspaceState.ACTIVE
 
     def archive(self):
                 """Archive the workspace."""

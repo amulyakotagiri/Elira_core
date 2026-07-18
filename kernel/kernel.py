@@ -4,6 +4,7 @@ from workspace.workspace_manager import WorkspaceManager
 from services.logger.logger import Logger
 from services.registry.registry import ServiceRegistry
 from services.event_bus.event_bus import EventBus
+from agents.base.agent_manager import AgentManager
 
 
 class Kernel:
@@ -25,6 +26,8 @@ class Kernel:
         self.workspace_manager = WorkspaceManager()
 
         self.registry.register(self.workspace_manager)
+        self.agent_manager = AgentManager()
+        self.registry.register(self.agent_manager)
 
     def start(self):
         if self._state == KernelState.RUNNING:
