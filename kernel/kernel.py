@@ -1,6 +1,6 @@
 
 from kernel.state import KernelState
-
+from workspace.workspace_manager import WorkspaceManager
 from services.logger.logger import Logger
 from services.registry.registry import ServiceRegistry
 from services.event_bus.event_bus import EventBus
@@ -22,6 +22,9 @@ class Kernel:
         self.event_bus = EventBus()
         self.registry.register(self.logger)
         self.registry.register(self.event_bus)
+        self.workspace_manager = WorkspaceManager()
+
+        self.registry.register(self.workspace_manager)
 
     def start(self):
         if self._state == KernelState.RUNNING:

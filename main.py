@@ -5,8 +5,19 @@ def main():
     kernel = Kernel()
 
     kernel.start()
-    print(kernel.status())
+
+    kernel.workspace_manager.create("Startup")
+    kernel.workspace_manager.create("Personal")
+
+    kernel.workspace_manager.start("Startup")
+    kernel.workspace_manager.start("Personal")
+
+    kernel.workspace_manager.focus("Startup")
+
+    print(kernel.workspace_manager.focused_workspace().info())
+
     print(kernel.info())
+
     kernel.stop()
 
 
