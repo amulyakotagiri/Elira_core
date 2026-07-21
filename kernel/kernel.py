@@ -5,6 +5,8 @@ from services.logger.logger import Logger
 from services.registry.registry import ServiceRegistry
 from services.event_bus.event_bus import EventBus
 from agents.base.agent_manager import AgentManager
+from tools.base.tool_manager import ToolManager
+from tools.filesystem.filesystem_tool import FilesystemTool
 
 
 class Kernel:
@@ -24,11 +26,13 @@ class Kernel:
         self.registry.register(self.logger)
         self.registry.register(self.event_bus)
         self.workspace_manager = WorkspaceManager()
-
+        self.tool_manager = ToolManager()
         self.registry.register(self.workspace_manager)
         self.agent_manager = AgentManager()
         self.registry.register(self.agent_manager)
-
+        self.registry.register(self.tool_manager)
+        self.filesystem_tool = FilesystemTool()
+        self.tool_manager.register(self.filesystem_tool)
     def start(self):
         if self._state == KernelState.RUNNING:
             self.logger.warning("Kernel is already running.")
