@@ -7,7 +7,9 @@ from services.event_bus.event_bus import EventBus
 from agents.base.agent_manager import AgentManager
 from tools.base.tool_manager import ToolManager
 from tools.filesystem.filesystem_tool import FilesystemTool
-
+from providers.model_router import ModelRouter
+from providers.mock_provider import MockProvider
+from agents.technical.technical_engineer import TechnicalEngineer
 
 class Kernel:
     """The central runtime of ELIRA Core."""
@@ -29,10 +31,23 @@ class Kernel:
         self.tool_manager = ToolManager()
         self.registry.register(self.workspace_manager)
         self.agent_manager = AgentManager()
+        technical_engineer = TechnicalEngineer(kernel=self)
+
+        self.agent_manager.register(technical_engineer)
+
         self.registry.register(self.agent_manager)
         self.registry.register(self.tool_manager)
         self.filesystem_tool = FilesystemTool()
         self.tool_manager.register(self.filesystem_tool)
+        self.model_router = ModelRouter()
+
+        self.model_router.register(
+            "coding",
+            MockProvider()
+        )
+
+        self.registry.register(self.model_router)
+
     def start(self):
         if self._state == KernelState.RUNNING:
             self.logger.warning("Kernel is already running.")

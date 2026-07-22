@@ -6,6 +6,16 @@ def main():
 
     kernel.start()
 
+    engineer = kernel.agent_manager.get(
+    "technical_engineer"
+    )
+
+    response = engineer.execute(
+        "Write a Python function that reverses a string."
+    )
+
+    print(response)
+
     kernel.workspace_manager.create("Startup")
     kernel.workspace_manager.create("Personal")
 

@@ -4,26 +4,25 @@ from agents.base.agent_state import AgentState
 
 
 class Agent:
-    """Base class for all ELIRA Agents."""
+    """Base class for all ELIRA AI agents."""
 
     def __init__(
         self,
+        id: str,
         name: str,
-        role: str,
-        workspace=None
+        description: str,
+        kernel,
+        workspace=None,
     ):
+        self.id = id
         self.name = name
-        self.role = role
+        self.description = description
+
+        self.kernel = kernel
         self.workspace = workspace
 
         self.state = AgentState.CREATED
         self.created_at = datetime.now()
-
-        # These will be connected later
-        self.memory = None
-        self.tools = None
-        self.permissions = None
-        self.knowledge = None
 
     def start(self):
         """Start the agent."""
@@ -70,7 +69,7 @@ class Agent:
 
         self.state = AgentState.BUSY
 
-        # Task execution will be implemented later
+        # Implemented in subclasses
 
         self.state = AgentState.IDLE
 
@@ -80,14 +79,16 @@ class Agent:
         return self.state
 
     def info(self):
-        """Return information about this agent."""
+        """Return information about the agent."""
 
         return {
+            "id": self.id,
             "name": self.name,
-            "role": self.role,
+            "description": self.description,
             "workspace": (
                 self.workspace.name
-                if self.workspace else None
+                if self.workspace
+                else None
             ),
             "state": self.state.value,
             "created_at": self.created_at.isoformat(),
