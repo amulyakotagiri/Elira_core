@@ -8,7 +8,7 @@ from agents.base.agent_manager import AgentManager
 from tools.base.tool_manager import ToolManager
 from tools.filesystem.filesystem_tool import FilesystemTool
 from providers.model_router import ModelRouter
-from providers.mock_provider import MockProvider
+from providers.ollama import OllamaProvider
 from agents.technical.technical_engineer import TechnicalEngineer
 
 class Kernel:
@@ -42,8 +42,8 @@ class Kernel:
         self.model_router = ModelRouter()
 
         self.model_router.register(
-            "coding",
-            MockProvider()
+        "coding",
+        OllamaProvider(model="mistral")
         )
 
         self.registry.register(self.model_router)

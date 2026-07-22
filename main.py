@@ -11,9 +11,8 @@ def main():
     )
 
     response = engineer.execute(
-        "Write a Python function that reverses a string."
+    "Write a Python function that checks if a number is prime."
     )
-
     print(response)
 
     kernel.workspace_manager.create("Startup")
