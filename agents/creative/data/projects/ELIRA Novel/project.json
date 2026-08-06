@@ -1,0 +1,15 @@
+{
+    "title": "ELIRA Novel",
+    "genre": "Fantasy",
+    "summary": "Testing Storage Layer",
+    "characters": [
+        "John",
+        "Alice"
+    ],
+    "chapters": [],
+    "locations": [],
+    "notes": [
+        "First Storage Test"
+    ],
+    "status": "Planning"
+}

@@ -1,0 +1,46 @@
+from ai.models.model import AIModel
+from ai.providers.registry import ProviderRegistry
+from ai.response import AIResponse
+
+
+class InferenceEngine:
+    """
+    Executes inference using a specific AI model.
+    It does NOT choose models.
+    Model selection is handled by AIManager.
+    """
+
+    def __init__(
+        self,
+        provider_registry: ProviderRegistry,
+    ):
+        self.provider_registry = provider_registry
+
+    def generate(
+        self,
+        model: AIModel,
+        prompt: str,
+        temperature: float = 0.7,
+        max_tokens: int = 2048,
+    ) -> AIResponse:
+
+        provider = self.provider_registry.get(
+            model.provider
+        )
+
+        if provider is None:
+
+            return AIResponse(
+                success=False,
+                content="",
+                model=model.name,
+                provider=model.provider,
+                error="Provider not found."
+            )
+
+        return provider.generate(
+            model=model.name,
+            prompt=prompt,
+            temperature=temperature,
+            max_tokens=max_tokens
+        )
