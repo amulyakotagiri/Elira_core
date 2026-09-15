@@ -1,0 +1,52 @@
+from memory.memory import Memory
+
+
+class MemoryRetriever:
+    """
+    Retrieves memories matching relevant words
+    from the user's query.
+    """
+
+    def retrieve(
+        self,
+        short_memory,
+        long_memory,
+        query
+    ):
+
+        results = []
+
+        query_words = {
+            word.lower().strip(".,!?;:")
+            for word in query.split()
+            if len(word.strip(".,!?;:")) > 2
+        }
+
+        all_memories = []
+
+        all_memories.extend(
+            short_memory.all()
+        )
+
+        all_memories.extend(
+            long_memory.all()
+        )
+
+        for memory in all_memories:
+
+            searchable_text = " ".join(
+                [
+                    memory.title,
+                    memory.content,
+                    " ".join(memory.tags)
+                ]
+            ).lower()
+
+            if any(
+                word in searchable_text
+                for word in query_words
+            ):
+
+                results.append(memory)
+
+        return results

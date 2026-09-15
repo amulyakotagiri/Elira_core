@@ -1,0 +1,268 @@
+﻿from dataclasses import dataclass, field
+from datetime import datetime
+from typing import Any, Optional
+
+
+@dataclass
+class MemoryRelationship:
+    """
+    Represents a directed relationship between two ELIRA memories.
+    """
+
+    source_id: int
+    target_id: int
+    relationship_type: str
+
+    strength: float = 1.0
+
+    metadata: dict[str, Any] = field(
+        default_factory=dict
+    )
+
+    created_at: datetime = field(
+        default_factory=datetime.now
+    )
+
+    active: bool = True
+
+
+class MemoryRelationshipStore:
+    """
+    In-memory relationship graph for ELIRA memories.
+
+    SQLite/FAISS remain responsible for memory storage and
+    semantic retrieval. This layer stores relationships.
+    """
+
+    def __init__(self):
+        self.relationships: list[
+            MemoryRelationship
+        ] = []
+
+    # =========================================================
+    # ADD RELATIONSHIP
+    # =========================================================
+
+    def add(
+        self,
+        source_id: int,
+        target_id: int,
+        relationship_type: str,
+        strength: float = 1.0,
+        metadata: Optional[dict[str, Any]] = None
+    ) -> MemoryRelationship:
+
+        if source_id == target_id:
+            raise ValueError(
+                "A memory cannot relate to itself."
+            )
+
+        relationship_type = (
+            str(relationship_type)
+            .strip()
+            .lower()
+        )
+
+        if not relationship_type:
+            raise ValueError(
+                "relationship_type cannot be empty."
+            )
+
+        strength = max(
+            0.0,
+            min(
+                1.0,
+                float(strength)
+            )
+        )
+
+        # Prevent exact duplicate relationships.
+
+        for relationship in self.relationships:
+
+            if (
+                relationship.active
+                and
+                relationship.source_id == source_id
+                and
+                relationship.target_id == target_id
+                and
+                relationship.relationship_type
+                == relationship_type
+            ):
+
+                relationship.strength = strength
+
+                if metadata:
+                    relationship.metadata.update(
+                        metadata
+                    )
+
+                return relationship
+
+        relationship = MemoryRelationship(
+
+            source_id=source_id,
+
+            target_id=target_id,
+
+            relationship_type=relationship_type,
+
+            strength=strength,
+
+            metadata=dict(
+                metadata or {}
+            )
+        )
+
+        self.relationships.append(
+            relationship
+        )
+
+        return relationship
+
+    # =========================================================
+    # REMOVE RELATIONSHIP
+    # =========================================================
+
+    def remove(
+        self,
+        source_id: int,
+        target_id: int,
+        relationship_type: Optional[str] = None
+    ) -> bool:
+
+        removed = False
+
+        relationship_type = (
+            relationship_type.lower()
+            if relationship_type
+            else None
+        )
+
+        for relationship in self.relationships:
+
+            if not relationship.active:
+                continue
+
+            if (
+                relationship.source_id == source_id
+                and
+                relationship.target_id == target_id
+                and
+                (
+                    relationship_type is None
+                    or
+                    relationship.relationship_type
+                    == relationship_type
+                )
+            ):
+
+                relationship.active = False
+
+                removed = True
+
+        return removed
+
+    # =========================================================
+    # RELATED MEMORIES
+    # =========================================================
+
+    def related_to(
+        self,
+        memory_id: int,
+        relationship_type: Optional[str] = None
+    ) -> list[MemoryRelationship]:
+
+        relationship_type = (
+            relationship_type.lower()
+            if relationship_type
+            else None
+        )
+
+        results = []
+
+        for relationship in self.relationships:
+
+            if not relationship.active:
+                continue
+
+            if (
+                relationship.source_id == memory_id
+                or
+                relationship.target_id == memory_id
+            ):
+
+                if (
+                    relationship_type is None
+                    or
+                    relationship.relationship_type
+                    == relationship_type
+                ):
+
+                    results.append(
+                        relationship
+                    )
+
+        return results
+
+    # =========================================================
+    # OUTGOING RELATIONSHIPS
+    # =========================================================
+
+    def outgoing(
+        self,
+        memory_id: int
+    ) -> list[MemoryRelationship]:
+
+        return [
+            relationship
+            for relationship in self.relationships
+            if (
+                relationship.active
+                and
+                relationship.source_id
+                == memory_id
+            )
+        ]
+
+    # =========================================================
+    # INCOMING RELATIONSHIPS
+    # =========================================================
+
+    def incoming(
+        self,
+        memory_id: int
+    ) -> list[MemoryRelationship]:
+
+        return [
+            relationship
+            for relationship in self.relationships
+            if (
+                relationship.active
+                and
+                relationship.target_id
+                == memory_id
+            )
+        ]
+
+    # =========================================================
+    # COUNT
+    # =========================================================
+
+    def count(self) -> int:
+
+        return sum(
+            1
+            for relationship
+            in self.relationships
+            if relationship.active
+        )
+
+    # =========================================================
+    # CLEAR
+    # =========================================================
+
+    def clear(self) -> None:
+
+        self.relationships.clear()

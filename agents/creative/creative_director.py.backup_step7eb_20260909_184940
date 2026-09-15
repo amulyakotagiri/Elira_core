@@ -1,0 +1,131 @@
+﻿from creative_state import CreativeState
+
+from creative_manager import CreativeManager
+
+from continuity.continuity_engine import ContinuityEngine
+
+from writing.writing_assistant import WritingAssistant
+
+from style.style_guardian import StyleGuardian
+
+from documentation.documentation_engine import DocumentationEngine
+
+from editing.structural_editor import StructuralEditor
+from editing.developmental_editor import DevelopmentalEditor
+from editing.line_editor import LineEditor
+from editing.proofreader import Proofreader
+
+from memory.memory_manager import MemoryManager
+
+from context.context_builder import ContextBuilder
+
+from chapter.chapter_manager import ChapterManager
+from character.character_manager import CharacterManager
+from world.world_builder import WorldBuilder
+from timeline.timeline_manager import TimelineManager
+
+
+class CreativeDirector:
+
+    def __init__(self):
+
+        self.state = CreativeState()
+
+        self.projects = CreativeManager()
+
+        self.chapters = ChapterManager()
+
+        self.characters = CharacterManager()
+
+        self.world = WorldBuilder()
+
+        self.timeline = TimelineManager()
+
+        self.writer = WritingAssistant()
+
+        self.style = StyleGuardian()
+
+        self.documentation = DocumentationEngine()
+
+        self.structural = StructuralEditor()
+
+        self.developmental = DevelopmentalEditor()
+
+        self.line = LineEditor()
+
+        self.proofreader = Proofreader()
+
+        self.memory = MemoryManager()
+
+        self.continuity = None
+
+        self.context_builder = ContextBuilder(
+            project_manager=self.projects,
+            chapter_manager=self.chapters,
+            character_manager=self.characters,
+            world_builder=self.world,
+            timeline_manager=self.timeline,
+            style_guardian=self.style,
+            documentation_engine=self.documentation,
+            memory_manager=self.memory
+        )
+
+    def attach_continuity(self, continuity):
+
+        self.continuity = continuity
+
+    def attach_context_builder(self, context_builder):
+
+        self.context_builder = context_builder
+
+    def handle(self, prompt):
+
+        print("\n========= Creative Director =========")
+
+        if self.continuity:
+
+            print(self.continuity.check_timeline())
+
+        project_name = self.state.current_project or ""
+
+        project_context = self.context_builder.build(
+            project_name,
+            prompt
+        )
+
+        print("\nContext Built.")
+
+        print(
+            f"Project: {project_context.project}"
+        )
+
+        print(
+            f"Chapter: {project_context.chapter}"
+        )
+
+        print(
+            f"Memories: {len(project_context.memories)}"
+        )
+
+        result = self.writer.continue_scene(prompt)
+
+        print("\nWriting Completed.")
+
+        self.documentation.add_note(
+            "Writing Session",
+            f"Prompt: {prompt}"
+        )
+
+        self.structural.review(result)
+
+        self.developmental.review(result)
+
+        self.line.review(result)
+
+        self.proofreader.review(result)
+
+        print("Editing Completed.")
+
+        print("Documentation Updated.")
+
+        return result

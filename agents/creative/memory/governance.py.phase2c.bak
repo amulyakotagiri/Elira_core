@@ -1,0 +1,483 @@
+from datetime import datetime
+from typing import Optional
+
+from memory.memory import Memory
+from memory.scope import MemoryScope, can_access
+
+
+class MemoryGovernance:
+    """
+    Central governance layer for ELIRA memory.
+
+    Responsibilities:
+
+        - permission checking
+        - scope enforcement
+        - ownership validation
+        - project isolation
+        - lifecycle validation
+        - expiration handling
+        - importance normalization
+        - confidence normalization
+        - deduplication decisions
+    """
+
+    # =========================================================
+    # INITIALIZATION
+    # =========================================================
+
+    def __init__(
+        self,
+        minimum_confidence: float = 0.0,
+        maximum_confidence: float = 1.0,
+    ):
+
+        self.minimum_confidence = (
+            minimum_confidence
+        )
+
+        self.maximum_confidence = (
+            maximum_confidence
+        )
+
+    # =========================================================
+    # ACCESS CONTROL
+    # =========================================================
+
+    def can_access(
+        self,
+        memory: Memory,
+        *,
+        agent_id: Optional[str] = None,
+        owner_id: Optional[str] = None,
+        project_id: Optional[str] = None,
+    ) -> bool:
+        """
+        Determine whether a requester can access a memory.
+        """
+
+        # -----------------------------------------------------
+        # Deleted memories are never accessible.
+        # -----------------------------------------------------
+
+        if memory.status == "deleted":
+
+            return False
+
+        # -----------------------------------------------------
+        # Expired memories are not accessible.
+        # -----------------------------------------------------
+
+        if memory.is_expired():
+
+            return False
+
+        # -----------------------------------------------------
+        # Delegate scope policy.
+        # -----------------------------------------------------
+
+        return can_access(
+            memory.scope,
+            agent_id=agent_id,
+            owner_id=owner_id,
+            project_id=project_id,
+            memory_agent_id=memory.agent_id,
+            memory_owner_id=memory.owner_id,
+            memory_project_id=memory.project_id,
+        )
+
+    # =========================================================
+    # FILTER ACCESSIBLE MEMORIES
+    # =========================================================
+
+    def filter_accessible(
+        self,
+        memories: list[Memory],
+        *,
+        agent_id: Optional[str] = None,
+        owner_id: Optional[str] = None,
+        project_id: Optional[str] = None,
+    ) -> list[Memory]:
+        """
+        Return only memories accessible to the requester.
+        """
+
+        results = []
+
+        for memory in memories:
+
+            if self.can_access(
+                memory,
+                agent_id=agent_id,
+                owner_id=owner_id,
+                project_id=project_id,
+            ):
+
+                results.append(
+                    memory
+                )
+
+        return results
+
+    # =========================================================
+    # IMPORTANCE NORMALIZATION
+    # =========================================================
+
+    @staticmethod
+    def normalize_importance(
+        importance
+    ) -> int:
+        """
+        Normalize importance to the ELIRA range 1-10.
+        """
+
+        try:
+
+            value = int(
+                importance
+            )
+
+        except (
+            TypeError,
+            ValueError
+        ):
+
+            value = 5
+
+        return max(
+            1,
+            min(
+                10,
+                value
+            )
+        )
+
+    # =========================================================
+    # CONFIDENCE NORMALIZATION
+    # =========================================================
+
+    def normalize_confidence(
+        self,
+        confidence
+    ) -> float:
+        """
+        Normalize confidence to 0.0-1.0.
+        """
+
+        try:
+
+            value = float(
+                confidence
+            )
+
+        except (
+            TypeError,
+            ValueError
+        ):
+
+            value = 1.0
+
+        return max(
+            self.minimum_confidence,
+            min(
+                self.maximum_confidence,
+                value
+            )
+        )
+
+    # =========================================================
+    # PREPARE MEMORY
+    # =========================================================
+
+    def prepare(
+        self,
+        memory: Memory
+    ) -> Memory:
+        """
+        Normalize a memory before persistence.
+        """
+
+        memory.importance = (
+            self.normalize_importance(
+                memory.importance
+            )
+        )
+
+        memory.confidence = (
+            self.normalize_confidence(
+                memory.confidence
+            )
+        )
+
+        if not memory.scope:
+
+            memory.scope = (
+                MemoryScope.GLOBAL.value
+            )
+
+        if memory.status not in {
+            "active",
+            "archived",
+            "expired",
+            "deleted",
+        }:
+
+            memory.status = "active"
+
+        if memory.decay_rate < 0:
+
+            memory.decay_rate = 0.0
+
+        if memory.version < 1:
+
+            memory.version = 1
+
+        return memory
+
+    # =========================================================
+    # LIFECYCLE
+    # =========================================================
+
+    def update_lifecycle(
+        self,
+        memory: Memory
+    ) -> Memory:
+        """
+        Update expiration/lifecycle state.
+        """
+
+        if memory.status == "deleted":
+
+            return memory
+
+        if memory.is_expired():
+
+            memory.status = "expired"
+
+        return memory
+
+    # =========================================================
+    # ACTIVE MEMORY
+    # =========================================================
+
+    def is_usable(
+        self,
+        memory: Memory
+    ) -> bool:
+        """
+        Determine whether memory can participate
+        in retrieval.
+        """
+
+        self.update_lifecycle(
+            memory
+        )
+
+        return (
+            memory.status == "active"
+            and
+            not memory.is_expired()
+        )
+
+    # =========================================================
+    # DUPLICATE DETECTION
+    # =========================================================
+
+    @staticmethod
+    def duplicate_key(
+        memory: Memory
+    ):
+        """
+        Stable logical identity for deduplication.
+        """
+
+        return (
+            memory.category.strip().lower(),
+            memory.title.strip().lower(),
+            memory.scope.strip().lower(),
+            (
+                memory.agent_id or ""
+            ).strip().lower(),
+            (
+                memory.project_id or ""
+            ).strip().lower(),
+        )
+
+    # =========================================================
+    # FIND DUPLICATES
+    # =========================================================
+
+    def find_duplicates(
+        self,
+        memories: list[Memory]
+    ) -> list[tuple[Memory, Memory]]:
+        """
+        Return duplicate memory pairs.
+        """
+
+        seen = {}
+
+        duplicates = []
+
+        for memory in memories:
+
+            key = self.duplicate_key(
+                memory
+            )
+
+            if key in seen:
+
+                duplicates.append(
+                    (
+                        seen[key],
+                        memory
+                    )
+                )
+
+            else:
+
+                seen[key] = memory
+
+        return duplicates
+
+    # =========================================================
+    # SELECT BETTER DUPLICATE
+    # =========================================================
+
+    @staticmethod
+    def choose_preferred(
+        first: Memory,
+        second: Memory
+    ) -> Memory:
+        """
+        Select the stronger duplicate.
+
+        Priority:
+
+            1. active status
+            2. confidence
+            3. importance
+            4. access count
+            5. newer version
+        """
+
+        first_score = (
+            int(first.status == "active"),
+            first.confidence,
+            first.importance,
+            first.access_count,
+            first.version,
+        )
+
+        second_score = (
+            int(second.status == "active"),
+            second.confidence,
+            second.importance,
+            second.access_count,
+            second.version,
+        )
+
+        if second_score > first_score:
+
+            return second
+
+        return first
+
+    # =========================================================
+    # VALIDATE MEMORY
+    # =========================================================
+
+    def validate(
+        self,
+        memory: Memory
+    ) -> tuple[bool, list[str]]:
+        """
+        Validate a memory before persistence.
+        """
+
+        errors = []
+
+        if not memory.category.strip():
+
+            errors.append(
+                "category is required"
+            )
+
+        if not memory.title.strip():
+
+            errors.append(
+                "title is required"
+            )
+
+        if not memory.content.strip():
+
+            errors.append(
+                "content is required"
+            )
+
+        if memory.scope not in {
+            MemoryScope.PRIVATE.value,
+            MemoryScope.PROJECT.value,
+            MemoryScope.GLOBAL.value,
+            MemoryScope.SESSION.value,
+        }:
+
+            errors.append(
+                f"invalid scope: {memory.scope}"
+            )
+
+        if not (
+            0.0
+            <= memory.confidence
+            <= 1.0
+        ):
+
+            errors.append(
+                "confidence must be between 0.0 and 1.0"
+            )
+
+        if memory.importance < 1 or memory.importance > 10:
+
+            errors.append(
+                "importance must be between 1 and 10"
+            )
+
+        if memory.decay_rate < 0:
+
+            errors.append(
+                "decay_rate cannot be negative"
+            )
+
+        return (
+            len(errors) == 0,
+            errors
+        )
+
+    # =========================================================
+    # GOVERN MEMORY
+    # =========================================================
+
+    def govern(
+        self,
+        memory: Memory
+    ) -> Memory:
+        """
+        Prepare and validate a memory.
+        """
+
+        memory = self.prepare(
+            memory
+        )
+
+        valid, errors = self.validate(
+            memory
+        )
+
+        if not valid:
+
+            raise ValueError(
+                "Invalid memory: "
+                + "; ".join(errors)
+            )
+
+        return memory

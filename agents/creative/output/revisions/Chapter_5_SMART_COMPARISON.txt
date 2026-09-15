@@ -1,0 +1,857 @@
+======================================================================
+ELIRA CHAPTER 5 - SMART REVISION CONTENT REVIEW
+======================================================================
+
+
+======================================================================
+PARAGRAPH 2
+======================================================================
+
+Original words: 128
+SMART words:    116
+Difference:     -12
+
+ORIGINAL
+----------------------------------------------------------------------
+The air grew thick with the smell of decay as I descended into the hollow beneath the tower, my fingers digging into the cold stone to keep from slipping. Somewhere above, the prison walls cracked and groaned, and I could hear the distant sound of the guards' footsteps growing louder with every breath I drew. The shadows here had a life of their own, curling around my ankles like grasping fingers, and I could feel the weight of the ancient magic that still lingered in the tower's foundations pressing against my skin. I pressed onward, my heart pounding in my chest, and the further I moved into the darkness, the more I could feel the pull of something vast and patient waiting for me in the depths below.
+
+SMART REVISION
+----------------------------------------------------------------------
+The air grew thick with the smell of decay as I descended into the hollow beneath the tower, my fingers digging into the cold stone to keep from slipping. Somewhere above, the prison walls cracked and groaned, and I could hear the distant sound of the guards’ footsteps growing louder with every breath I drew. The shadows here seemed alive, curling around my ankles like grasping fingers, and the ancient magic that still lingered in the tower’s foundations pressed against my skin. I pressed onward, heart pounding in my chest, and the farther I moved into the darkness, the more I felt the pull of something vast and patient waiting for me in the depths below.
+
+WORD-LEVEL DIFF
+----------------------------------------------------------------------
+REMOVED: guards'
+ADDED:   guards’
+ADDED:   seemed
+ADDED:   alive,
+REMOVED: had
+REMOVED: a
+REMOVED: life
+REMOVED: of
+REMOVED: their
+REMOVED: own,
+REMOVED: I
+REMOVED: could
+REMOVED: feel
+REMOVED: the
+REMOVED: weight
+REMOVED: of
+REMOVED: tower's
+ADDED:   tower’s
+REMOVED: pressing
+ADDED:   pressed
+REMOVED: my
+REMOVED: further
+ADDED:   farther
+REMOVED: could
+REMOVED: feel
+ADDED:   felt
+
+======================================================================
+PARAGRAPH 3
+======================================================================
+
+Original words: 115
+SMART words:    109
+Difference:     -6
+
+ORIGINAL
+----------------------------------------------------------------------
+Alice’s grip on my hand tightened until my knuckles bruised, her shallow breaths echoing against the slick basalt walls. I forced my boots forward, keeping my gaze locked squarely on the dark path ahead so I wouldn't have to face the abyssal drop looming just beyond the crumbling stairwell. Behind us, the muffled shouts of the guards gave way to harsh metallic clanging, but the sound was quickly drowned out by a low, rhythmic vibration beneath our feet. A cold, pale light flared from the foot of the steps, exposing a cavernous chamber where a colossal iron door, framed by glowing runes, hummed with the same ancient energy that urged me deeper into the dark.
+
+SMART REVISION
+----------------------------------------------------------------------
+Alice’s grip on my hand tightened until my knuckles bruised, her shallow breaths echoing off the slick basalt walls. I forced my boots forward, eyes fixed on the dark path ahead so I wouldn’t have to stare into the abyssal drop looming beyond the crumbling stairwell. Behind us, the muffled shouts of the guards gave way to harsh metallic clanging, only to be swallowed by a low, rhythmic vibration beneath our feet. A cold, pale light flared from the foot of the steps, revealing a cavernous chamber where a colossal iron door, framed by glowing runes, hummed with the same ancient energy that urged me deeper into the darkness.
+
+WORD-LEVEL DIFF
+----------------------------------------------------------------------
+REMOVED: against
+ADDED:   off
+ADDED:   eyes
+ADDED:   fixed
+REMOVED: keeping
+REMOVED: my
+REMOVED: gaze
+REMOVED: locked
+REMOVED: squarely
+REMOVED: wouldn't
+ADDED:   wouldn’t
+REMOVED: face
+ADDED:   stare
+ADDED:   into
+REMOVED: just
+ADDED:   only
+ADDED:   to
+ADDED:   be
+ADDED:   swallowed
+REMOVED: but
+REMOVED: the
+REMOVED: sound
+REMOVED: was
+REMOVED: quickly
+REMOVED: drowned
+REMOVED: out
+REMOVED: exposing
+ADDED:   revealing
+REMOVED: dark.
+ADDED:   darkness.
+
+======================================================================
+PARAGRAPH 4
+======================================================================
+
+Original words: 100
+SMART words:    94
+Difference:     -6
+
+ORIGINAL
+----------------------------------------------------------------------
+I pulled Alice down the final crumbling steps, keeping my eyes fixed strictly on the threshold so I wouldn't glimpse the vast void yawning beneath the stairwell behind us. We rushed toward the colossal iron slab, the pale runes flaring brighter as we approached, casting distorted shadows that seemed to dance against the slick cavern walls. Behind us, the frantic clatter of armored footsteps turned the corner of the stairwell, giving us only seconds to act; I pressed both hands against the icy metal, pouring my weight into the door as the ancient runes burned with a sudden, searing intensity.
+
+SMART REVISION
+----------------------------------------------------------------------
+I hauled Alice down the last crumbling steps, my gaze locked on the threshold so I wouldn’t glimpse the yawning void below the stairwell. We surged toward the massive iron slab, the pale runes flaring brighter as we neared, casting warped shadows that seemed to dance across the slick cavern walls. Behind us, the frantic clatter of armored boots echoed around the stairwell’s corner, leaving us only seconds to act; I slammed both hands against the icy metal, driving my weight into the door as the ancient runes ignited with a sudden, searing intensity.
+
+WORD-LEVEL DIFF
+----------------------------------------------------------------------
+REMOVED: pulled
+ADDED:   hauled
+REMOVED: final
+ADDED:   last
+REMOVED: keeping
+ADDED:   gaze
+ADDED:   locked
+REMOVED: eyes
+REMOVED: fixed
+REMOVED: strictly
+REMOVED: wouldn't
+ADDED:   wouldn’t
+REMOVED: vast
+ADDED:   yawning
+ADDED:   below
+REMOVED: yawning
+REMOVED: beneath
+REMOVED: stairwell
+ADDED:   stairwell.
+REMOVED: behind
+REMOVED: us.
+REMOVED: rushed
+ADDED:   surged
+REMOVED: colossal
+ADDED:   massive
+REMOVED: approached,
+ADDED:   neared,
+REMOVED: distorted
+ADDED:   warped
+REMOVED: against
+ADDED:   across
+REMOVED: footsteps
+REMOVED: turned
+ADDED:   boots
+ADDED:   echoed
+ADDED:   around
+REMOVED: corner
+REMOVED: of
+REMOVED: the
+REMOVED: stairwell,
+ADDED:   stairwell’s
+REMOVED: giving
+ADDED:   corner,
+ADDED:   leaving
+REMOVED: pressed
+ADDED:   slammed
+REMOVED: pouring
+ADDED:   driving
+REMOVED: burned
+ADDED:   ignited
+
+======================================================================
+PARAGRAPH 5
+======================================================================
+
+Original words: 151
+SMART words:    150
+Difference:     -1
+
+ORIGINAL
+----------------------------------------------------------------------
+A deafening groan echoed through the cavern as the massive slab yielded, grinding open just wide enough for us to slip into the pitch-black abyss beyond. Frost bit into my palms, leaving raw, numb patches where my skin clung to the freezing metal, but I shoved with every ounce of strength I had left until Alice tumbled through the narrow gap ahead of me. The furious shouts of the guards erupted into the chamber behind us, their drawn steel glinting in the harsh flare of torchlight as they charged across the threshold, but I threw my weight against the inside of the door, hauling it shut just as a heavy boot slammed against the outer iron. The ancient locks ground together with a sickening, heavy thud that sealed out their cries, plunging us into an oppressive, suffocating darkness where the only sound was the frantic rhythm of our own terrified breathing.
+
+SMART REVISION
+----------------------------------------------------------------------
+A deafening groan reverberated through the cavern as the massive slab yielded, grinding open just wide enough for us to slip into the pitch‑black abyss beyond. Frost bit into my palms, leaving raw, numb patches where my skin clung to the freezing metal, but I shoved with every ounce of strength I had left until Alice tumbled through the narrow gap ahead of me. The furious shouts of the guards erupted into the chamber behind us, their drawn steel flashing in the harsh flare of torchlight as they charged across the threshold. I threw my weight against the inside of the door, hauling it shut just as a heavy boot slammed against the outer iron. The ancient locks ground together with a sickening, heavy thud that sealed out their cries, plunging us into an oppressive, suffocating darkness where the only sound was the frantic rhythm of our own terrified breathing.
+
+WORD-LEVEL DIFF
+----------------------------------------------------------------------
+REMOVED: echoed
+ADDED:   reverberated
+REMOVED: pitch-black
+ADDED:   pitch‑black
+REMOVED: glinting
+ADDED:   flashing
+REMOVED: threshold,
+ADDED:   threshold.
+REMOVED: but
+
+======================================================================
+PARAGRAPH 6
+======================================================================
+
+Original words: 118
+SMART words:    117
+Difference:     -1
+
+ORIGINAL
+----------------------------------------------------------------------
+I slid down the cold iron door until my knees hit the damp stone, my fingers reaching blindly through the blackness until they found Alice's trembling hand. We sat in total silence, listening as the muffled thuds of the guards beating against the outer metal gradually faded into nothingness. The heavy quiet that followed didn't last long; a low, resonant hum began to vibrate through the floor, accompanied by a pale, sickly luminescence creeping across the cavern walls. As the faint glow expanded, it illuminated a terrifyingly narrow walkway clinging to the sheer rock face, and my stomach plummeted as I realized we were standing right on the brink of another dizzying drop into the deep dark below.
+
+SMART REVISION
+----------------------------------------------------------------------
+I slid down the cold iron door until my knees struck the damp stone, my fingers groping blindly through the blackness until they closed around Alice’s trembling hand. We sat in total silence, listening as the muffled thuds of guards beating against the outer metal gradually faded into nothingness. The heavy quiet that followed was brief; a low, resonant hum began to vibrate through the floor, accompanied by a pale, sickly luminescence creeping across the cavern walls. As the faint glow spread, it revealed a terrifyingly narrow walkway clinging to the sheer rock face, and my stomach dropped when I realized we were standing on the brink of another dizzying plunge into the deep, dark abyss below.
+
+WORD-LEVEL DIFF
+----------------------------------------------------------------------
+REMOVED: hit
+ADDED:   struck
+REMOVED: reaching
+ADDED:   groping
+REMOVED: found
+ADDED:   closed
+ADDED:   around
+REMOVED: Alice's
+ADDED:   Alice’s
+REMOVED: the
+ADDED:   was
+ADDED:   brief;
+REMOVED: didn't
+REMOVED: last
+REMOVED: long;
+REMOVED: expanded,
+ADDED:   spread,
+REMOVED: illuminated
+ADDED:   revealed
+REMOVED: plummeted
+REMOVED: as
+ADDED:   dropped
+ADDED:   when
+REMOVED: right
+REMOVED: drop
+ADDED:   plunge
+REMOVED: deep
+ADDED:   deep,
+ADDED:   abyss
+
+======================================================================
+PARAGRAPH 7
+======================================================================
+
+Original words: 156
+SMART words:    156
+Difference:     0
+
+ORIGINAL
+----------------------------------------------------------------------
+I pressed my back hard against the icy iron of the door, a wave of dizzy nausea crashing over me as I scrambled to drag my eyes away from the yawning void. The ledge couldn't have been more than two feet wide, a slick ribbon of wet stone hovering over an absolute, endless pit that seemed to pull at my very soul. Alice gasped beside me, her eyes tracking the path as it wound deeper into the sickly pale glow, but my knees locked, trembling so violently I thought I would collapse right over the edge. The solid rock behind me offered a meager anchor against the vertigo, but the heavy silence of the closed door reminded me there was no turning back. Squeezing my eyes half-shut to blur out the endless drop, I tightened my grip on Alice's fingers and forced my boots to drag forward, keeping my shoulders pinned firmly against the cavern wall.
+
+SMART REVISION
+----------------------------------------------------------------------
+I pressed my back hard against the icy iron of the door, a wave of dizzy nausea crashing over me as I scrambled to drag my eyes away from the yawning void. The ledge could not have been more than two feet wide, a slick ribbon of wet stone hovering over an absolute, endless pit that seemed to pull at my very soul. Alice gasped beside me, her eyes tracking the path as it wound deeper into the sickly‑pale glow, but my knees locked, trembling so violently I thought I would collapse right over the edge. The solid rock behind me offered a meager anchor against the vertigo, yet the heavy silence of the closed door reminded me there was no turning back. Squeezing my eyes half‑shut to blur out the endless drop, I tightened my grip on Alice’s fingers and forced my boots to drag forward, keeping my shoulders pinned firmly against the cavern wall.
+
+WORD-LEVEL DIFF
+----------------------------------------------------------------------
+REMOVED: couldn't
+ADDED:   could
+ADDED:   not
+ADDED:   sickly‑pale
+REMOVED: sickly
+REMOVED: pale
+REMOVED: but
+ADDED:   yet
+REMOVED: half-shut
+ADDED:   half‑shut
+REMOVED: Alice's
+ADDED:   Alice’s
+
+======================================================================
+PARAGRAPH 8
+======================================================================
+
+Original words: 144
+SMART words:    141
+Difference:     -3
+
+ORIGINAL
+----------------------------------------------------------------------
+Every inch felt like a desperate battle against gravity as my shoulder scraped along the jagged stone wall, cold sweat trickling down my spine despite the damp chill of the subterranean draft. Alice trailed right behind me, her fingers locked around mine with a desperate tightness that felt like the only thing tethering me to the living world. Up ahead, the sickly glow flared a little brighter, casting long, twisting shadows that made the narrow path seem to writhe against the cliffside. I kept my chin tucked down, refusing to let my gaze wander even an inch toward the empty air on my left, focusing entirely on the rhythmic scrape of my boots against the wet rock. Just as my calves began to cramp from the strain, the ledge curved inward, broadening slightly into a shallow alcove carved into the face of the abyss.
+
+SMART REVISION
+----------------------------------------------------------------------
+Every inch felt like a desperate battle against gravity as my shoulder scraped the jagged stone wall, cold sweat trickling down my spine despite the damp chill of the subterranean draft. Alice trailed right behind me, her fingers locked around mine with a desperate tightness that seemed the only thing tethering me to the living world. Up ahead, the sickly glow flared a little brighter, casting long, twisting shadows that made the narrow path appear to writhe against the cliffside. I kept my chin tucked, refusing to let my gaze wander even an inch toward the empty air on my left, focusing entirely on the rhythmic scrape of my boots against the wet rock. Just as my calves began to cramp from the strain, the ledge curved inward, broadening slightly into a shallow alcove carved into the face of the abyss.
+
+WORD-LEVEL DIFF
+----------------------------------------------------------------------
+REMOVED: along
+ADDED:   seemed
+REMOVED: felt
+REMOVED: like
+REMOVED: seem
+ADDED:   appear
+REMOVED: tucked
+ADDED:   tucked,
+REMOVED: down,
+
+======================================================================
+PARAGRAPH 9
+======================================================================
+
+Original words: 141
+SMART words:    137
+Difference:     -4
+
+ORIGINAL
+----------------------------------------------------------------------
+I pulled Alice with me into the relative safety of the alcove, sinking against the back wall as my trembling legs finally gave out. Solid stone beneath my boots was a welcome mercy, but my heart still hammered against my ribs, refusing to let me forget how close the yawning edge remained just inches away. Alice slumped beside me, her breath coming in heavy, shuddering hitches as she squeezed my bruised fingers. In the center of the alcove, the sickly pale glow flared stronger around an ancient stone archway carved directly into the cliff's face, its threshold slick with black moss that oozed a foul, metallic liquid. Beyond the arch lay a dark corridor slanting deeper into the earth, and as I dragged myself back up to face it, a low, rhythmic scraping drifted out from the shadows to meet us.
+
+SMART REVISION
+----------------------------------------------------------------------
+I hauled Alice into the relative safety of the alcove, collapsing against the back wall as my trembling legs finally gave out. The solid stone beneath my boots was a welcome mercy, yet my heart hammered against my ribs, refusing to let me forget how the yawning edge still lingered just inches away. Alice slumped beside me, her breath coming in heavy, shuddering hitches as she squeezed my bruised fingers. In the center of the alcove, a sickly‑pale glow flared brighter around an ancient stone archway carved directly into the cliff face, its threshold slick with black moss that oozed a foul, metallic liquid. Beyond the arch stretched a dark corridor slanting deeper into the earth, and as I forced myself upright to face it, a low, rhythmic scraping drifted out from the shadows to meet us.
+
+WORD-LEVEL DIFF
+----------------------------------------------------------------------
+REMOVED: pulled
+ADDED:   hauled
+REMOVED: with
+REMOVED: me
+REMOVED: sinking
+ADDED:   collapsing
+ADDED:   The
+REMOVED: Solid
+ADDED:   solid
+REMOVED: but
+ADDED:   yet
+REMOVED: still
+REMOVED: close
+REMOVED: remained
+ADDED:   still
+ADDED:   lingered
+ADDED:   a
+ADDED:   sickly‑pale
+REMOVED: the
+REMOVED: sickly
+REMOVED: pale
+REMOVED: stronger
+ADDED:   brighter
+REMOVED: cliff's
+ADDED:   cliff
+REMOVED: lay
+ADDED:   stretched
+REMOVED: dragged
+ADDED:   forced
+ADDED:   upright
+REMOVED: back
+REMOVED: up
+
+======================================================================
+PARAGRAPH 10
+======================================================================
+
+Original words: 99
+SMART words:    97
+Difference:     -2
+
+ORIGINAL
+----------------------------------------------------------------------
+I froze, pulling Alice behind my back as the rasping sound drew nearer, echoing like heavy claws dragging across dry stone. Two pinpricks of pale, sickly light flared deep within the corridor's gloom, fixing upon us with a chilling, deliberate intensity that made my skin crawl. Caught between the nightmare of the sheer drop behind us and the unknown terror crawling out of the dark ahead, my mind raced for any chance of survival. Alice's breath hitched softly against my shoulder, her fingers digging into my arm as the shadow before us began to take a massive, twisted shape.
+
+SMART REVISION
+----------------------------------------------------------------------
+I froze, pulling Alice behind my back as the rasping sound drew nearer, echoing like heavy claws scraping dry stone. Two pinpricks of pale, sickly light flared deep within the corridor’s gloom, fixing on us with a chilling, deliberate intensity that made my skin crawl. Caught between the nightmare of the sheer drop behind us and the unknown terror seeping from the darkness ahead, my mind raced for any chance of survival. Alice’s breath hitched softly against my shoulder, her fingers digging into my arm as the shadow before us began to assume a massive, twisted shape.
+
+WORD-LEVEL DIFF
+----------------------------------------------------------------------
+ADDED:   scraping
+REMOVED: dragging
+REMOVED: across
+REMOVED: corridor's
+ADDED:   corridor’s
+REMOVED: upon
+ADDED:   on
+ADDED:   seeping
+ADDED:   from
+REMOVED: crawling
+REMOVED: out
+REMOVED: of
+REMOVED: dark
+ADDED:   darkness
+REMOVED: Alice's
+ADDED:   Alice’s
+REMOVED: take
+ADDED:   assume
+
+======================================================================
+PARAGRAPH 11
+======================================================================
+
+Original words: 168
+SMART words:    154
+Difference:     -14
+
+ORIGINAL
+----------------------------------------------------------------------
+As the shadow before us began to take a massive, twisted shape, I felt Alice's fingers dig deeper into my arm, her breath hitching softly against my shoulder, and I knew I had to shield her from whatever horror was emerging from the darkness. The pinpricks of pale, sickly light drew closer, fixing upon us with an unblinking gaze that made my skin crawl, and I could feel my heart racing in my chest like a trapped animal. The air seemed to vibrate with an otherworldly energy, heavy with malevolent intent, and I pressed myself back against the cold stone, trying to make myself as small as possible as the darkness coalesced into a monstrous form that seemed to be crafted from the very shadows themselves. The scraping sound grew louder, echoing off the walls of the corridor, and I felt my grip on Alice's hand tighten as the creature's presence seemed to fill the entire alcove, its twisted shape looming over us like a specter of death.
+
+SMART REVISION
+----------------------------------------------------------------------
+As the shadow before us began to assume a massive, twisted shape, I felt Alice’s fingers dig deeper into my arm, her breath hitching softly against my shoulder, and I knew I had to shield her from whatever horror was emerging from the darkness. The pinpricks of pale, sickly light drew nearer, fixing upon us with an unblinking gaze that made my skin crawl, and my heart hammered in my chest like a trapped animal. The air vibrated with an otherworldly energy, heavy with malevolent intent, and I pressed my back against the cold stone, trying to make myself as small as possible as the darkness coalesced into a monstrous form seemingly crafted from the shadows themselves. The scraping sound grew louder, echoing off the corridor walls, and I tightened my grip on Alice’s hand as the creature’s presence filled the entire alcove, its twisted silhouette looming over us like a specter of death.
+
+WORD-LEVEL DIFF
+----------------------------------------------------------------------
+REMOVED: take
+ADDED:   assume
+REMOVED: Alice's
+ADDED:   Alice’s
+REMOVED: closer,
+ADDED:   nearer,
+REMOVED: I
+REMOVED: could
+REMOVED: feel
+REMOVED: racing
+ADDED:   hammered
+REMOVED: seemed
+REMOVED: to
+REMOVED: vibrate
+ADDED:   vibrated
+REMOVED: myself
+ADDED:   my
+ADDED:   seemingly
+REMOVED: that
+REMOVED: seemed
+REMOVED: to
+REMOVED: be
+REMOVED: very
+REMOVED: walls
+REMOVED: of
+REMOVED: the
+REMOVED: corridor,
+ADDED:   corridor
+ADDED:   walls,
+REMOVED: felt
+ADDED:   tightened
+REMOVED: Alice's
+ADDED:   Alice’s
+REMOVED: tighten
+REMOVED: creature's
+ADDED:   creature’s
+REMOVED: seemed
+REMOVED: to
+REMOVED: fill
+ADDED:   filled
+REMOVED: shape
+ADDED:   silhouette
+
+======================================================================
+PARAGRAPH 12
+======================================================================
+
+Original words: 119
+SMART words:    115
+Difference:     -4
+
+ORIGINAL
+----------------------------------------------------------------------
+The beast stepped fully out of the archway's gloom, revealing a horror woven from matted fur, cracked bone, and weeping sores that sloughed off onto the mossy stone. Its elongated limbs clicked against the floor as it lowered its terrible head, opening a jaw lined with needle-sharp fangs that dripped with the same foul liquid staining the threshold. I reached down blindly, my hand finding a heavy, jagged piece of loose masonry near my boots, and shoved Alice further into the corner behind me. The creature let out a low, wet hiss that vibrated through my teeth, taking a deliberate step forward that left us with nowhere left to retreat except back into the endless dark of the void.
+
+SMART REVISION
+----------------------------------------------------------------------
+The beast stepped fully out of the archway’s gloom, a horror stitched from matted fur, cracked bone, and weeping sores that sloughed onto the moss‑slick stone. Its elongated limbs clicked against the floor as it lowered its terrible head, opening a jaw lined with needle‑sharp fangs that dripped the same foul liquid staining the threshold. I reached down blindly, my hand closing on a heavy, jagged fragment of loose masonry near my boots, and shoved Alice farther into the corner behind me. The creature let out a low, wet hiss that vibrated through my teeth, then took a deliberate step forward, leaving us no escape but a retreat into the endless dark of the void.
+
+WORD-LEVEL DIFF
+----------------------------------------------------------------------
+REMOVED: archway's
+ADDED:   archway’s
+REMOVED: revealing
+REMOVED: woven
+ADDED:   stitched
+REMOVED: off
+REMOVED: mossy
+ADDED:   moss‑slick
+REMOVED: needle-sharp
+ADDED:   needle‑sharp
+REMOVED: with
+REMOVED: finding
+ADDED:   closing
+ADDED:   on
+REMOVED: piece
+ADDED:   fragment
+REMOVED: further
+ADDED:   farther
+REMOVED: taking
+ADDED:   then
+ADDED:   took
+REMOVED: forward
+ADDED:   forward,
+ADDED:   leaving
+REMOVED: that
+REMOVED: left
+REMOVED: with
+REMOVED: nowhere
+REMOVED: left
+REMOVED: to
+ADDED:   no
+ADDED:   escape
+ADDED:   but
+ADDED:   a
+REMOVED: except
+REMOVED: back
+
+======================================================================
+PARAGRAPH 13
+======================================================================
+
+Original words: 125
+SMART words:    121
+Difference:     -4
+
+ORIGINAL
+----------------------------------------------------------------------
+I tightened my grip on the stone, my aching knuckles turning white as the beast coiled its elongated limbs to spring. The stench of its rot filled my lungs, making my head spin, but I didn't dare step back toward the empty air looming just behind my heels. When it pounced, snapping its wet jaw toward my neck, I yelled and swung the heavy piece of masonry with everything I had left, smashing the jagged edge straight into the creature's cracked bony snout. It shrieked, spraying warm, foul blood across my face as it recoiled into the gloom of the archway, and without waiting for it to recover, I grabbed Alice by the wrist and lunged past the writhing monster into the dark tunnel ahead.
+
+SMART REVISION
+----------------------------------------------------------------------
+I tightened my grip on the stone, my knuckles whitening with pain as the beast coiled its elongated limbs, ready to spring. The rot’s putrid stench filled my lungs, making my head spin, yet I dared not step back toward the empty air yawning behind my heels. When it lunged, snapping its wet jaws toward my neck, I shouted and hurled the heavy masonry with the last of my strength, driving its jagged edge straight into the creature’s cracked, bony snout. It shrieked, spraying warm, foul blood across my face as it recoiled into the gloom of the archway, and without waiting for it to recover I seized Alice’s wrist and thrust past the writhing monster into the dark tunnel beyond.
+
+WORD-LEVEL DIFF
+----------------------------------------------------------------------
+REMOVED: aching
+REMOVED: turning
+REMOVED: white
+ADDED:   whitening
+ADDED:   with
+ADDED:   pain
+REMOVED: limbs
+ADDED:   limbs,
+ADDED:   ready
+ADDED:   rot’s
+ADDED:   putrid
+REMOVED: of
+REMOVED: its
+REMOVED: rot
+REMOVED: but
+ADDED:   yet
+REMOVED: didn't
+REMOVED: dare
+ADDED:   dared
+ADDED:   not
+ADDED:   yawning
+REMOVED: looming
+REMOVED: just
+REMOVED: pounced,
+ADDED:   lunged,
+REMOVED: jaw
+ADDED:   jaws
+REMOVED: yelled
+ADDED:   shouted
+REMOVED: swung
+ADDED:   hurled
+REMOVED: piece
+REMOVED: of
+REMOVED: everything
+REMOVED: I
+REMOVED: had
+REMOVED: left,
+REMOVED: smashing
+ADDED:   last
+ADDED:   of
+ADDED:   my
+ADDED:   strength,
+ADDED:   driving
+ADDED:   its
+REMOVED: creature's
+ADDED:   creature’s
+REMOVED: cracked
+ADDED:   cracked,
+REMOVED: recover,
+ADDED:   recover
+REMOVED: grabbed
+ADDED:   seized
+REMOVED: Alice
+ADDED:   Alice’s
+REMOVED: by
+REMOVED: the
+REMOVED: lunged
+ADDED:   thrust
+REMOVED: ahead.
+ADDED:   beyond.
+
+======================================================================
+PARAGRAPH 14
+======================================================================
+
+Original words: 115
+SMART words:    102
+Difference:     -13
+
+ORIGINAL
+----------------------------------------------------------------------
+We sprinted blindly through the narrow stone passage, my boots splashing through slick puddles as the beast’s agonizing shrieks echoed after us. The creature's foul, metallic blood trickled down my forehead and stung my eyes, but I refused to lose my momentum, pulling Alice behind me as the floor sloped steeply downward into the earth. Leaving the terrifying drop of the precipice behind offered a momentary sense of relief, yet the darkness here pressed in thick and suffocating, smelling of ancient dust and stagnant water. Behind us, the beast's agonizing howls shifted into the rhythmic clicking of sharp claws giving chase, forcing me to drive my aching legs faster into the unknown depths of Aetheria.
+
+SMART REVISION
+----------------------------------------------------------------------
+We sprinted blindly through the narrow stone passage, my boots splashing in slick puddles as the beast’s agonizing shrieks rang behind us. Its foul, metallic blood dripped onto my forehead, stinging my eyes, yet I forced myself onward, pulling Alice behind me as the floor sloped steeply downward into the earth. Leaving the terrifying precipice gave a brief, shaky relief, but the darkness here pressed in thick and suffocating, smelling of ancient dust and stagnant water. Behind us, the creature’s howls turned into the rhythmic clicking of sharp claws on stone, driving my aching legs faster into the unknown depths of Aetheria.
+
+WORD-LEVEL DIFF
+----------------------------------------------------------------------
+REMOVED: through
+ADDED:   in
+REMOVED: echoed
+REMOVED: after
+ADDED:   rang
+ADDED:   behind
+ADDED:   Its
+REMOVED: The
+REMOVED: creature's
+REMOVED: trickled
+REMOVED: down
+ADDED:   dripped
+ADDED:   onto
+REMOVED: forehead
+ADDED:   forehead,
+ADDED:   stinging
+REMOVED: and
+REMOVED: stung
+REMOVED: but
+ADDED:   yet
+ADDED:   forced
+ADDED:   myself
+ADDED:   onward,
+REMOVED: refused
+REMOVED: to
+REMOVED: lose
+REMOVED: my
+REMOVED: momentum,
+REMOVED: drop
+REMOVED: of
+REMOVED: the
+ADDED:   gave
+REMOVED: behind
+REMOVED: offered
+ADDED:   brief,
+ADDED:   shaky
+REMOVED: momentary
+REMOVED: sense
+REMOVED: of
+REMOVED: yet
+ADDED:   but
+ADDED:   creature’s
+REMOVED: beast's
+REMOVED: agonizing
+REMOVED: shifted
+ADDED:   turned
+ADDED:   on
+ADDED:   stone,
+REMOVED: giving
+ADDED:   driving
+REMOVED: chase,
+REMOVED: forcing
+REMOVED: me
+REMOVED: to
+REMOVED: drive
+
+======================================================================
+PARAGRAPH 15
+======================================================================
+
+Original words: 110
+SMART words:    106
+Difference:     -4
+
+ORIGINAL
+----------------------------------------------------------------------
+The rapid clicking of its claws grew louder, echoing off the narrow walls as the slope abruptly leveled out into a wider, damp corridor. I dragged Alice around a sharp bend in the stone, my lungs burning for air, and spotted a heavy iron portcullis hanging half-lowered from the vaulted ceiling. A thick, rust-flaked chain dangled beside the stone frame, linked to an ancient counterweight mechanism. With the creature's foul, wet breaths echoing closer behind us, I shoved Alice beneath the raised iron spikes and threw my whole body weight onto the release lever, praying the ancient iron wouldn't snap before the gate slammed down between us and our pursuer.
+
+SMART REVISION
+----------------------------------------------------------------------
+The rapid clicking of its claws grew louder, echoing off the narrow walls as the slope abruptly leveled into a wider, damp corridor. I dragged Alice around a sharp bend in the stone, lungs burning for air, and spotted a heavy iron portcullis half‑lowered from the vaulted ceiling. A thick, rust‑flaked chain dangled beside the stone frame, linked to an ancient counterweight mechanism. With the creature’s foul, wet breaths closing in behind us, I shoved Alice beneath the raised iron spikes and slammed my whole weight onto the release lever, praying the ancient iron wouldn’t snap before the gate slammed shut between us and our pursuer.
+
+WORD-LEVEL DIFF
+----------------------------------------------------------------------
+REMOVED: out
+REMOVED: my
+REMOVED: hanging
+REMOVED: half-lowered
+ADDED:   half‑lowered
+REMOVED: rust-flaked
+ADDED:   rust‑flaked
+REMOVED: creature's
+ADDED:   creature’s
+REMOVED: echoing
+REMOVED: closer
+ADDED:   closing
+ADDED:   in
+REMOVED: threw
+ADDED:   slammed
+REMOVED: body
+REMOVED: wouldn't
+ADDED:   wouldn’t
+REMOVED: down
+ADDED:   shut
+
+======================================================================
+PARAGRAPH 16
+======================================================================
+
+Original words: 136
+SMART words:    133
+Difference:     -3
+
+ORIGINAL
+----------------------------------------------------------------------
+The rusted gears groaned and snapped as the heavy iron portcullis crashed downward, showering the narrow tunnel with sparks and flakes of ancient red rust. I threw myself through the shrinking gap at the last possible second, tumbling onto the damp stone beside Alice just as the iron spikes struck the floor with a bone-jarring impact. An instant later, the creature rammed full-tilt into the solid barrier, its foul snout wedging between the thick iron bars as its needle-sharp teeth snapped wildly at empty air. Foul spittle and dark blood sprayed through the grate, but the heavy gate held firm against the beast's relentless fury. I scrambled backward on my hands and knees until my shoulders hit the cold tunnel wall, pulling Alice close as we watched the trapped monster claw frantically against the unyielding metal.
+
+SMART REVISION
+----------------------------------------------------------------------
+The rusted gears groaned and snapped as the heavy iron portcullis slammed down, showering the narrow tunnel with sparks and flakes of ancient red rust. I hurled myself through the shrinking gap at the last possible second, landing on the damp stone beside Alice just as the iron spikes struck the floor with a bone‑jarring impact. An instant later the creature rammed full‑tilt into the solid barrier, its foul snout wedged between the thick bars while needle‑sharp teeth snapped wildly at empty air. Foul spittle and dark blood sprayed through the grate, yet the gate held firm against the beast’s relentless fury. I scrambled backward on my hands and knees until my shoulders hit the cold tunnel wall, pulling Alice close as we watched the trapped monster claw frantically against the unyielding metal.
+
+WORD-LEVEL DIFF
+----------------------------------------------------------------------
+REMOVED: crashed
+REMOVED: downward,
+ADDED:   slammed
+ADDED:   down,
+REMOVED: threw
+ADDED:   hurled
+REMOVED: tumbling
+REMOVED: onto
+ADDED:   landing
+ADDED:   on
+REMOVED: bone-jarring
+ADDED:   bone‑jarring
+REMOVED: later,
+ADDED:   later
+REMOVED: full-tilt
+ADDED:   full‑tilt
+REMOVED: wedging
+ADDED:   wedged
+REMOVED: iron
+ADDED:   while
+REMOVED: as
+REMOVED: its
+REMOVED: needle-sharp
+ADDED:   needle‑sharp
+REMOVED: but
+ADDED:   yet
+REMOVED: heavy
+REMOVED: beast's
+ADDED:   beast’s
+
+======================================================================
+PARAGRAPH 18
+======================================================================
+
+Original words: 101
+SMART words:    96
+Difference:     -5
+
+ORIGINAL
+----------------------------------------------------------------------
+I pushed myself up from the damp floor, my knees still shaking from exhaustion, and reached out to pull Alice to her feet. She leaned heavily against my shoulder, her eyes wide with terror as she cast one last glance at the thrashing beast behind the bars. I gently turned her away, guiding her into the damp corridor where the pale, faint light of luminescent mushrooms flickered along the stone walls. Keeping a firm grip on her hand, I forced us to move onward, leaving the monster's agonizing shrieks behind as we descended deeper into the cold, unknown depths of Aetheria.
+
+SMART REVISION
+----------------------------------------------------------------------
+I pushed myself up from the damp floor, knees still trembling with exhaustion, and reached for Alice, pulling her to her feet. She leaned heavily against my shoulder, eyes wide with terror as she cast a final glance at the thrashing beast behind the bars. I turned her gently away, guiding her into the dim corridor where pale, flickering light from luminescent mushrooms clung to the stone walls. With a firm grip on her hand, I forced us onward, leaving the monster’s agonizing shrieks behind as we descended deeper into the cold, unknown depths of Aetheria.
+
+WORD-LEVEL DIFF
+----------------------------------------------------------------------
+REMOVED: my
+REMOVED: shaking
+REMOVED: from
+ADDED:   trembling
+ADDED:   with
+ADDED:   for
+REMOVED: out
+REMOVED: to
+REMOVED: pull
+REMOVED: Alice
+ADDED:   Alice,
+ADDED:   pulling
+ADDED:   her
+REMOVED: her
+REMOVED: one
+REMOVED: last
+ADDED:   a
+ADDED:   final
+REMOVED: gently
+ADDED:   gently
+REMOVED: damp
+ADDED:   dim
+REMOVED: the
+REMOVED: faint
+ADDED:   flickering
+REMOVED: of
+ADDED:   from
+REMOVED: flickered
+REMOVED: along
+ADDED:   clung
+ADDED:   to
+REMOVED: Keeping
+ADDED:   With
+REMOVED: to
+REMOVED: move
+REMOVED: monster's
+ADDED:   monster’s
+
+======================================================================
+PARAGRAPH 19
+======================================================================
+
+Original words: 159
+SMART words:    158
+Difference:     -1
+
+ORIGINAL
+----------------------------------------------------------------------
+As we moved deeper into the corridor, the faint glow of luminescent mushrooms threw eerie shadows across the stone walls, making the rocks themselves seem to watch us. Alice’s hand trembled in mine, and I gave it a firm, reassuring squeeze, fighting my own rising fear. The air was thick with the scent of damp earth and decay, and the steady drip of water echoed off the stone, yet I pressed on, eyes fixed on the path ahead. The passage began to wind and twist, drawing us further into the bowels of Aetheria, and a dread certainty settled over me—that we were being led toward an unknown fate. I glanced at Alice, her face pale and drawn, and knew I had to protect her no matter what horrors lay ahead. Darkness pressed in around us, and my heart hammered in my chest, but I forced myself to move, one careful step after another, into the unseen depths of Aetheria.
+
+SMART REVISION
+----------------------------------------------------------------------
+As we moved deeper into the corridor, the faint glow of luminescent mushrooms cast eerie shadows across the stone walls, making the rocks themselves seem to watch us. Alice’s hand trembled in mine, and I gave it a firm, reassuring squeeze, fighting my own rising fear. The air was thick with the scent of damp earth and decay, and the steady drip of water echoed off the stone, yet I pressed on, eyes fixed on the path ahead. The passage began to wind and twist, drawing us further into the bowels of Aetheria, and a dread certainty settled over me—that we were being led toward an unknown fate. I glanced at Alice, her face pale and drawn, and knew I had to protect her no matter what horrors lay ahead. Darkness pressed in around us, my heart hammered in my chest, but I forced myself to move, one careful step after another, into the unseen depths of Aetheria.
+
+WORD-LEVEL DIFF
+----------------------------------------------------------------------
+REMOVED: threw
+ADDED:   cast
+REMOVED: and
+
+======================================================================
+PARAGRAPH 21
+======================================================================
+
+Original words: 100
+SMART words:    99
+Difference:     -1
+
+ORIGINAL
+----------------------------------------------------------------------
+I stopped at the cavern’s lip, my grip tightening on Alice’s hand as the strange figures loomed in the dim light. Each sculpture, hewn from black obsidian, captured bodies locked in agonizing contortions, their mouths open in silent screams etched into stone. We moved cautiously along the narrow paths that wound between them, the last of the fungal glow receding behind us into oppressive gloom. A cold draft slipped across the floor, bearing a faint scent of old ozone, and though the statues stayed still, I could not shake the terrifying sense that their hollow eyes tracked our every step.
+
+SMART REVISION
+----------------------------------------------------------------------
+I stopped at the cavern’s lip, my grip tightening on Alice’s hand as the strange figures loomed in the dim light. Each sculpture, hewn from black obsidian, captured bodies locked in agonizing contortions, mouths open in silent screams etched into stone. We moved cautiously along the narrow paths that wound between them, the last of the fungal glow receding behind us into oppressive gloom. A cold draft slipped across the floor, bearing a faint scent of old ozone, and though the statues remained still, I could not shake the terrifying sense that their hollow eyes tracked our every step.
+
+WORD-LEVEL DIFF
+----------------------------------------------------------------------
+REMOVED: their
+REMOVED: stayed
+ADDED:   remained
+
+======================================================================
+SUMMARY
+======================================================================
+
+FINAL paragraphs: 21
+SMART paragraphs: 21
+Changed paragraphs: 18
+
+Original FINAL file was NOT modified.
+SMART_TEST file was NOT modified.

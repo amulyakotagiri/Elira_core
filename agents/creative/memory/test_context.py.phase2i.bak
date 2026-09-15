@@ -1,0 +1,79 @@
+from memory.memory_manager import MemoryManager
+from memory.context import MemoryContext
+
+
+print()
+print("========================================")
+print("ELIRA MEMORY CONTEXT TEST")
+print("========================================")
+
+
+manager = MemoryManager()
+
+context = MemoryContext(
+    manager
+)
+
+
+query = (
+    "Who escaped from the prison tower "
+    "and what happened afterward?"
+)
+
+
+print()
+print("QUERY:")
+print(query)
+
+
+print()
+print("RETRIEVED MEMORY")
+
+
+results = context.retrieve(
+    query,
+    limit=5
+)
+
+
+for memory, score in results:
+
+    print()
+    print(
+        "Title:",
+        memory.title
+    )
+
+    print(
+        "Category:",
+        memory.category
+    )
+
+    print(
+        "Score:",
+        round(score, 3)
+    )
+
+    print(
+        "Content:",
+        memory.content
+    )
+
+
+print()
+print("========================================")
+print("AI CONTEXT")
+print("========================================")
+
+print(
+    context.prompt_section(
+        query,
+        limit=5
+    )
+)
+
+
+print()
+print("========================================")
+print("CONTEXT TEST COMPLETE")
+print("========================================")

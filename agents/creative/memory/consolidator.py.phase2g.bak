@@ -1,0 +1,137 @@
+from memory.memory import Memory
+
+
+class MemoryConsolidator:
+    """
+    Decides which short-term memories should become
+    long-term persistent memories.
+    """
+
+    def __init__(
+        self,
+        memory_manager
+    ):
+        self.memory_manager = memory_manager
+
+    # =========================================================
+    # SHOULD CONSOLIDATE
+    # =========================================================
+
+    def should_consolidate(
+        self,
+        memory: Memory
+    ) -> bool:
+        """
+        Determines whether a memory is important enough
+        to persist permanently.
+        """
+
+        # Explicitly important memories
+        if memory.importance >= 7:
+            return True
+
+        # User/project preferences and decisions
+        important_categories = {
+            "Preference",
+            "Decision",
+            "Project",
+            "Character",
+            "Chapter",
+            "World",
+            "Rule",
+            "Goal"
+        }
+
+        if memory.category in important_categories:
+            return True
+
+        # Explicit permanent-memory tag
+        if "permanent" in [
+            tag.lower()
+            for tag in memory.tags
+        ]:
+            return True
+
+        # Explicit long-term tag
+        if "long-term" in [
+            tag.lower()
+            for tag in memory.tags
+        ]:
+            return True
+
+        return False
+
+    # =========================================================
+    # CONSOLIDATE ONE MEMORY
+    # =========================================================
+
+    def consolidate(
+        self,
+        memory: Memory
+    ):
+        """
+        Moves a memory into persistent long-term storage
+        when appropriate.
+        """
+
+        if not self.should_consolidate(
+            memory
+        ):
+            return {
+                "saved": False,
+                "reason": "Memory not important enough."
+            }
+
+        saved = self.memory_manager.add_long(
+            memory
+        )
+
+        return {
+            "saved": True,
+            "memory": saved,
+            "reason": "Memory consolidated into long-term storage."
+        }
+
+    # =========================================================
+    # CONSOLIDATE SHORT-TERM MEMORY
+    # =========================================================
+
+    def consolidate_short_term(self):
+        """
+        Checks all short-term memories and promotes
+        important memories into long-term memory.
+        """
+
+        results = []
+
+        memories = list(
+            self.memory_manager.short.all()
+        )
+
+        for memory in memories:
+
+            result = self.consolidate(
+                memory
+            )
+
+            results.append(
+                result
+            )
+
+        return results
+
+    # =========================================================
+    # CONSOLIDATE AND CLEAR
+    # =========================================================
+
+    def consolidate_and_clear(self):
+        """
+        Consolidates important short-term memories,
+        then clears the short-term session memory.
+        """
+
+        results = self.consolidate_short_term()
+
+        self.memory_manager.short.clear()
+
+        return results

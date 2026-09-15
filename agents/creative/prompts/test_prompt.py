@@ -37,6 +37,11 @@ context.notes = [
     "John is afraid of heights."
 ]
 
+context.memories = [
+    "John is afraid of heights.",
+    "John met Alice in Aetheria."
+]
+
 context.unresolved_threads = [
     "Who betrayed the king?"
 ]

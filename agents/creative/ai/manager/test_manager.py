@@ -3,95 +3,200 @@ from ai.capabilities.capability import Capability
 from ai.manager.ai_manager import AIManager
 from ai.manager.request import AIRequest
 
-from ai.models.model import AIModel
 from ai.models.registry import ModelRegistry
 
 from ai.providers.registry import ProviderRegistry
-from ai.providers.mock_provider import MockProvider
+
+from ai.providers.openrouter.provider import OpenRouterProvider
+from ai.providers.openrouter.register import OpenRouterRegistrar
+
+from ai.providers.gemini.provider import GeminiProvider
+from ai.providers.gemini.register import GeminiRegistrar
+
+from ai.providers.groq.provider import GroqProvider
+from ai.providers.groq.register import GroqRegistrar
+
+from ai.providers.huggingface.provider import HuggingFaceProvider
+from ai.providers.huggingface.register import HuggingFaceRegistrar
 
 
-# ------------------------
-# Registry
-# ------------------------
+# ============================================================
+# MODEL REGISTRY
+# ============================================================
 
 model_registry = ModelRegistry()
 
-model_registry.register(
 
-    AIModel(
+# ============================================================
+# REGISTER OPENROUTER
+# ============================================================
 
-        name="DeepSeek-V3",
+openrouter_registrar = OpenRouterRegistrar()
 
-        provider="Mock",
-
-        capabilities=[
-
-            Capability.CREATIVE_WRITING
-
-        ],
-
-        context_window=128000,
-
-        max_output_tokens=8192,
-
-        supports_streaming=True,
-
-        supports_tools=True,
-
-        supports_json=True,
-
-        is_local=False,
-
-        priority=1
-
-    )
-
+openrouter_count = openrouter_registrar.register(
+    model_registry
 )
+
+print()
+print(
+    f"Registered OpenRouter Free Models: "
+    f"{openrouter_count}"
+)
+
+
+# ============================================================
+# REGISTER GEMINI
+# ============================================================
+
+gemini_registrar = GeminiRegistrar()
+
+gemini_count = gemini_registrar.register(
+    model_registry
+)
+
+print(
+    f"Registered Gemini Models: "
+    f"{gemini_count}"
+)
+
+
+# ============================================================
+# REGISTER GROQ
+# ============================================================
+
+groq_registrar = GroqRegistrar()
+
+groq_count = groq_registrar.register(
+    model_registry
+)
+
+print(
+    f"Registered Groq Models: "
+    f"{groq_count}"
+)
+
+
+# ============================================================
+# REGISTER HUGGING FACE
+# ============================================================
+
+huggingface_registrar = HuggingFaceRegistrar()
+
+huggingface_count = huggingface_registrar.register(
+    model_registry
+)
+
+print(
+    f"Registered Hugging Face Models: "
+    f"{huggingface_count}"
+)
+
+
+# ============================================================
+# PROVIDER REGISTRY
+# ============================================================
 
 provider_registry = ProviderRegistry()
 
+
 provider_registry.register(
-
-    MockProvider()
-
+    OpenRouterProvider()
 )
 
-# ------------------------
-# AI Manager
-# ------------------------
+provider_registry.register(
+    GeminiProvider()
+)
+
+provider_registry.register(
+    GroqProvider()
+)
+
+provider_registry.register(
+    HuggingFaceProvider()
+)
+
+
+# ============================================================
+# SHOW MODELS
+# ============================================================
+
+print()
+print("========================================")
+print("AVAILABLE MODELS")
+print("========================================")
+
+for model in model_registry.list_models():
+
+    print(
+        f"{model.name} -> {model.provider}"
+    )
+
+
+# ============================================================
+# AI MANAGER
+# ============================================================
 
 manager = AIManager(
-
     model_registry,
-
     provider_registry
-
 )
+
+
+# ============================================================
+# REQUEST
+# ============================================================
 
 request = AIRequest(
+    user_prompt=(
+        "Write one short dark fantasy "
+        "paragraph about a mysterious castle."
+    ),
 
-    user_prompt="Continue Chapter 5.",
+    capability=Capability.CREATIVE_WRITING,
 
-    capability=Capability.CREATIVE_WRITING
+    temperature=0.8,
 
+    max_tokens=500
 )
+
+
+# ============================================================
+# FIRST REQUEST
+# ============================================================
+
+print()
+print("========================================")
+print("SENDING REQUEST")
+print("========================================")
 
 response = manager.generate(
-
     request
-
 )
+
+
+# ============================================================
+# RESULT
+# ============================================================
+
+print()
+print("========================================")
+print("RESPONSE")
+print("========================================")
 
 print(response)
 
-print()
 
-print("Calling Again (Should Use Cache)")
+# ============================================================
+# CACHE TEST
+# ============================================================
+
+print()
+print("========================================")
+print("CALLING AGAIN - CACHE TEST")
+print("========================================")
 
 response = manager.generate(
-
     request
-
 )
 
 print(response)

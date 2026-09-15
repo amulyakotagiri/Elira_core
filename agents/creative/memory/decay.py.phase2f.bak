@@ -1,0 +1,160 @@
+from datetime import datetime
+
+from memory.memory import Memory
+
+
+class MemoryDecay:
+    """
+    Handles memory importance based on age and access frequency.
+
+    Important:
+        Memories are NEVER automatically deleted.
+
+    SQLite remains the permanent source of truth.
+    """
+
+    def __init__(
+        self,
+        minimum_importance=1,
+        maximum_importance=10,
+        decay_days=30
+    ):
+
+        self.minimum_importance = minimum_importance
+        self.maximum_importance = maximum_importance
+        self.decay_days = decay_days
+
+    # =========================================================
+    # CALCULATE AGE
+    # =========================================================
+
+    def age_days(
+        self,
+        memory: Memory
+    ):
+
+        now = datetime.now()
+
+        age = (
+            now - memory.accessed_at
+        ).total_seconds()
+
+        return max(
+            0,
+            age / 86400
+        )
+
+    # =========================================================
+    # CALCULATE IMPORTANCE
+    # =========================================================
+
+    def calculate_importance(
+        self,
+        memory: Memory
+    ):
+
+        importance = memory.importance
+
+        # -----------------------------------------------------
+        # Frequently accessed memories become more important.
+        # -----------------------------------------------------
+
+        access_bonus = min(
+            memory.access_count // 5,
+            2
+        )
+
+        importance += access_bonus
+
+        # -----------------------------------------------------
+        # Important categories receive protection.
+        # -----------------------------------------------------
+
+        protected_categories = {
+            "Chapter",
+            "Character",
+            "World",
+            "Preference",
+            "Decision",
+            "Project",
+            "Rule",
+            "Goal"
+        }
+
+        if memory.category in protected_categories:
+
+            importance += 1
+
+        # -----------------------------------------------------
+        # Permanent memories are protected.
+        # -----------------------------------------------------
+
+        tags = {
+            tag.lower()
+            for tag in memory.tags
+        }
+
+        if "permanent" in tags:
+
+            importance += 2
+
+        # -----------------------------------------------------
+        # Clamp value.
+        # -----------------------------------------------------
+
+        importance = max(
+            self.minimum_importance,
+            min(
+                self.maximum_importance,
+                importance
+            )
+        )
+
+        return importance
+
+    # =========================================================
+    # UPDATE ONE MEMORY
+    # =========================================================
+
+    def update(
+        self,
+        memory: Memory
+    ):
+
+        old_importance = memory.importance
+
+        new_importance = self.calculate_importance(
+            memory
+        )
+
+        memory.importance = new_importance
+
+        return {
+            "memory": memory,
+            "old_importance": old_importance,
+            "new_importance": new_importance,
+            "changed": (
+                old_importance != new_importance
+            )
+        }
+
+    # =========================================================
+    # UPDATE MANY MEMORIES
+    # =========================================================
+
+    def update_all(
+        self,
+        memories
+    ):
+
+        results = []
+
+        for memory in memories:
+
+            results.append(
+                self.update(
+                    memory
+                )
+            )
+
+        return results

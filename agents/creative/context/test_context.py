@@ -14,6 +14,14 @@ from documentation.documentation_engine import DocumentationEngine
 
 from chapter.chapter_manager import ChapterManager
 
+from memory.memory import Memory
+
+from memory.memory_manager import MemoryManager
+
+
+# --------------------------------
+# Project
+# --------------------------------
 
 projects = CreativeManager()
 
@@ -21,6 +29,11 @@ projects.create_project(
     "ELIRA Novel",
     "Fantasy"
 )
+
+
+# --------------------------------
+# Characters
+# --------------------------------
 
 characters = CharacterManager()
 
@@ -36,9 +49,21 @@ characters.create_character(
     "Female"
 )
 
+
+# --------------------------------
+# World
+# --------------------------------
+
 world = WorldBuilder()
 
-world.create_world("Aetheria")
+world.create_world(
+    "Aetheria"
+)
+
+
+# --------------------------------
+# Timeline
+# --------------------------------
 
 timeline = TimelineManager()
 
@@ -47,11 +72,21 @@ timeline.add_event(
     title="John meets Alice"
 )
 
+
+# --------------------------------
+# Style
+# --------------------------------
+
 style = StyleGuardian()
 
 style.set_style(
     tone="Dark Fantasy"
 )
+
+
+# --------------------------------
+# Documentation
+# --------------------------------
 
 docs = DocumentationEngine()
 
@@ -60,7 +95,42 @@ docs.add_note(
     "John is afraid of heights."
 )
 
+
+# --------------------------------
+# Chapter
+# --------------------------------
+
 chapters = ChapterManager()
+
+
+# --------------------------------
+# Memory
+# --------------------------------
+
+memory_manager = MemoryManager()
+
+memory_manager.add_long(
+    Memory(
+        category="Character",
+        title="John fear",
+        content="John is afraid of heights.",
+        source="test"
+    )
+)
+
+memory_manager.add_long(
+    Memory(
+        category="Story",
+        title="John and Alice",
+        content="John met Alice in Aetheria.",
+        source="test"
+    )
+)
+
+
+# --------------------------------
+# Context Builder
+# --------------------------------
 
 builder = ContextBuilder(
     projects,
@@ -69,11 +139,49 @@ builder = ContextBuilder(
     world,
     timeline,
     style,
-    docs
+    docs,
+    memory_manager
 )
+
+
+# --------------------------------
+# Build Context
+# --------------------------------
 
 context = builder.build(
-    "ELIRA Novel"
+    "ELIRA Novel",
+    "John heights"
 )
 
-print(context)
+
+# --------------------------------
+# Output
+# --------------------------------
+
+print()
+
+print("PROJECT")
+print(context.project)
+
+print()
+
+print("GENRE")
+print(context.genre)
+
+print()
+
+print("CHARACTERS")
+print(context.characters)
+
+print()
+
+print("WORLD")
+print(context.world)
+
+print()
+
+print("MEMORIES")
+
+for memory in context.memories:
+
+    print("-", memory)

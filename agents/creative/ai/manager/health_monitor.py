@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 
@@ -10,9 +10,7 @@ class ModelHealth:
     healthy: bool = True
 
     total_requests: int = 0
-
     successful_requests: int = 0
-
     failed_requests: int = 0
 
     consecutive_failures: int = 0
@@ -20,15 +18,15 @@ class ModelHealth:
     average_latency: float = 0.0
 
     last_success: datetime | None = None
-
     last_failure: datetime | None = None
 
     cooldown_until: datetime | None = None
 
+    failure_reason: str | None = None
+
     def success(self, latency: float):
 
         self.total_requests += 1
-
         self.successful_requests += 1
 
         self.consecutive_failures = 0
@@ -36,6 +34,8 @@ class ModelHealth:
         self.last_success = datetime.now()
 
         self.healthy = True
+        self.cooldown_until = None
+        self.failure_reason = None
 
         if self.average_latency == 0:
 
@@ -44,34 +44,31 @@ class ModelHealth:
         else:
 
             self.average_latency = (
-
                 self.average_latency * 0.8
-
                 + latency * 0.2
-
             )
 
-    def failure(self):
+    def failure(
+        self,
+        reason: str = "",
+        cooldown_seconds: int = 60
+    ):
 
         self.total_requests += 1
-
         self.failed_requests += 1
 
         self.consecutive_failures += 1
 
         self.last_failure = datetime.now()
 
-        if self.consecutive_failures >= 3:
+        self.failure_reason = reason
 
-            self.healthy = False
+        self.healthy = False
 
-            self.cooldown_until = (
-
-                datetime.now()
-
-                + timedelta(minutes=5)
-
-            )
+        self.cooldown_until = (
+            datetime.now()
+            + timedelta(seconds=cooldown_seconds)
+        )
 
     @property
     def success_rate(self):
@@ -81,11 +78,8 @@ class ModelHealth:
             return 100.0
 
         return (
-
             self.successful_requests
-
             / self.total_requests
-
         ) * 100
 
     def available(self):
@@ -103,6 +97,10 @@ class ModelHealth:
             self.healthy = True
 
             self.consecutive_failures = 0
+
+            self.cooldown_until = None
+
+            self.failure_reason = None
 
             return True
 

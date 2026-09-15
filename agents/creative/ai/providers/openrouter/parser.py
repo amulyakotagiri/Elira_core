@@ -11,26 +11,98 @@ class OpenRouterParser:
 
         choice = response["choices"][0]
 
-        message = choice["message"]["content"]
+        message = choice.get(
+            "message",
+            {}
+        )
 
-        finish = choice.get("finish_reason")
+        content = message.get(
+            "content"
+        )
 
-        usage = response.get("usage", {})
+        finish = choice.get(
+            "finish_reason"
+        )
+
+        usage = response.get(
+            "usage",
+            {}
+        )
+
+        # Some models may return no final content.
+        if content is None:
+            content = ""
+
+        success = bool(
+            content.strip()
+            if isinstance(content, str)
+            else content
+        )
+
+        error = None
+
+        if not success:
+
+            if finish == "length":
+
+                error = (
+                    "Model reached the maximum output token "
+                    "limit before producing final content."
+                )
+
+            else:
+
+                error = (
+                    "OpenRouter returned an empty response."
+                )
+
+        # =====================================================
+        # TOKEN USAGE
+        # =====================================================
+
+        prompt_tokens = usage.get(
+            "prompt_tokens",
+            0
+        ) or 0
+
+        completion_tokens = usage.get(
+            "completion_tokens",
+            0
+        ) or 0
+
+        total_tokens = usage.get(
+            "total_tokens",
+            0
+        ) or 0
+
+        # =====================================================
+        # AI RESPONSE
+        # =====================================================
 
         return AIResponse(
 
-            success=True,
+            success=success,
 
-            content=message,
+            content=content,
 
-            model=response["model"],
+            model=response.get(
+                "model",
+                ""
+            ),
 
             provider="OpenRouter",
 
-            tokens_used=usage.get("total_tokens", 0),
+            tokens_used=total_tokens,
+
+            prompt_tokens=prompt_tokens,
+
+            completion_tokens=completion_tokens,
 
             finish_reason=finish,
 
-            error=None
+            error=error,
 
+            metadata={
+                "usage": usage
+            }
         )

@@ -1,3 +1,5 @@
+import time
+
 from ai.models.model import AIModel
 from ai.providers.registry import ProviderRegistry
 from ai.response import AIResponse
@@ -6,7 +8,8 @@ from ai.response import AIResponse
 class InferenceEngine:
     """
     Executes inference using a specific AI model.
-    It does NOT choose models.
+
+    It does not choose models.
     Model selection is handled by AIManager.
     """
 
@@ -14,6 +17,7 @@ class InferenceEngine:
         self,
         provider_registry: ProviderRegistry,
     ):
+
         self.provider_registry = provider_registry
 
     def generate(
@@ -38,9 +42,17 @@ class InferenceEngine:
                 error="Provider not found."
             )
 
-        return provider.generate(
+        start_time = time.perf_counter()
+
+        response = provider.generate(
             model=model.name,
             prompt=prompt,
             temperature=temperature,
             max_tokens=max_tokens
         )
+
+        latency = time.perf_counter() - start_time
+
+        response.metadata["latency"] = latency
+
+        return response

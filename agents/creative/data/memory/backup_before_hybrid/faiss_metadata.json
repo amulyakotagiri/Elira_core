@@ -1,0 +1,58 @@
+{
+    "1": {
+        "category": "Test",
+        "title": "SQLite Test"
+    },
+    "2": {
+        "category": "Chapter",
+        "title": "Chapter 5"
+    },
+    "3": {
+        "category": "TestDuplicate",
+        "title": "Same Memory"
+    },
+    "4": {
+        "category": "SemanticTest",
+        "title": "Tower Escape"
+    },
+    "5": {
+        "category": "Preference",
+        "title": "Writing Style"
+    },
+    "6": {
+        "category": "Author Growth",
+        "title": "Writing Weakness"
+    },
+    "7": {
+        "category": "Author Growth",
+        "title": "Pacing Feedback"
+    },
+    "8": {
+        "category": "Author Growth",
+        "title": "Character Feedback"
+    },
+    "9": {
+        "category": "Author Growth",
+        "title": "Dialogue Feedback"
+    },
+    "10": {
+        "category": "Author Growth",
+        "title": "Prose Feedback"
+    },
+    "11": {
+        "category": "Author Growth",
+        "title": "World-Building Feedback"
+    },
+    "12": {
+        "category": "Author Growth",
+        "title": "Consistency Feedback"
+    },
+    "13": {
+        "category": "Author Growth",
+        "title": "Writing Improvement"
+    },
+    "14": {
+        "category": "Author Growth",
+        "title": "Author Growth"
+    }
+}

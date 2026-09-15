@@ -1,0 +1,151 @@
+from memory.memory import Memory
+from memory.memory_manager import MemoryManager
+from memory.consolidator import MemoryConsolidator
+
+
+print()
+print("========================================")
+print("ELIRA MEMORY CONSOLIDATION TEST")
+print("========================================")
+
+
+manager = MemoryManager()
+
+consolidator = MemoryConsolidator(
+    manager
+)
+
+
+# =========================================================
+# SHORT-TERM MEMORY
+# =========================================================
+
+important_memory = Memory(
+
+    category="Preference",
+
+    title="Writing Style",
+
+    content=(
+        "The author prefers dark fantasy "
+        "with cinematic descriptions."
+    ),
+
+    source="User",
+
+    importance=8,
+
+    tags=[
+        "writing",
+        "style",
+        "permanent"
+    ]
+)
+
+
+temporary_memory = Memory(
+
+    category="Temporary",
+
+    title="Current Thought",
+
+    content="Try a different opening sentence.",
+
+    source="Session",
+
+    importance=3,
+
+    tags=[
+        "temporary"
+    ]
+)
+
+
+manager.add_short(
+    important_memory
+)
+
+manager.add_short(
+    temporary_memory
+)
+
+
+print()
+print(
+    "Short-term memories:",
+    len(manager.short.all())
+)
+
+
+# =========================================================
+# CONSOLIDATE
+# =========================================================
+
+results = consolidator.consolidate_short_term()
+
+
+print()
+print("CONSOLIDATION RESULTS")
+
+for result in results:
+
+    print(
+        "Saved:",
+        result["saved"],
+        "|",
+        result["reason"]
+    )
+
+
+# =========================================================
+# VERIFY
+# =========================================================
+
+print()
+print(
+    "Short-term after consolidation:",
+    len(manager.short.all())
+)
+
+print(
+    "SQLite memories:",
+    manager.database.count()
+)
+
+print(
+    "FAISS vectors:",
+    manager.vector_store.count()
+)
+
+
+# =========================================================
+# SEMANTIC SEARCH
+# =========================================================
+
+results = manager.semantic_retrieve(
+    "What writing style does the author prefer?",
+    3
+)
+
+
+print()
+print("SEMANTIC SEARCH")
+
+for memory, score in results:
+
+    print(
+        memory.title,
+        "| score=",
+        round(score, 3)
+    )
+
+    print(
+        " ",
+        memory.content
+    )
+
+
+print()
+print("========================================")
+print("CONSOLIDATION TEST COMPLETE")
+print("========================================")

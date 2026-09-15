@@ -1,0 +1,78 @@
+﻿from schemas.project import Project
+from storage.project_repository import ProjectRepository
+
+
+class CreativeManager:
+    """
+    Manages all creative projects.
+
+    Projects are cached in memory and persisted through
+    ProjectRepository.
+    """
+
+    def __init__(self):
+
+        self.projects = {}
+
+        self.repository = ProjectRepository()
+
+    def create_project(self, title, genre):
+
+        # Return the existing in-memory project if available.
+        if title in self.projects:
+            return self.projects[title]
+
+        # Try to load an existing persisted project first.
+        existing = self.repository.load(title)
+
+        if existing is not None:
+            self.projects[title] = existing
+            return existing
+
+        # Create a new project.
+        project = Project(
+            title=title,
+            genre=genre
+        )
+
+        self.projects[title] = project
+
+        # Persist immediately.
+        self.repository.save(project)
+
+        return project
+
+    def get_project(self, title):
+
+        # Check memory cache first.
+        if title in self.projects:
+            return self.projects[title]
+
+        # Load from persistent storage.
+        project = self.repository.load(title)
+
+        if project is not None:
+            self.projects[title] = project
+
+        return project
+
+    def save_project(self, project):
+
+        if project is None:
+            return None
+
+        self.projects[project.title] = project
+
+        self.repository.save(project)
+
+        return project
+
+    def delete_project(self, title):
+
+        self.projects.pop(title, None)
+
+        self.repository.delete(title)
+
+    def list_projects(self):
+
+        return list(self.projects.keys())

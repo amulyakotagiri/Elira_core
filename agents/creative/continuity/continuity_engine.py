@@ -1,8 +1,3 @@
-import os
-import sys
-
-sys.path.append(os.path.dirname(os.path.dirname(__file__)))
-
 from character.character_manager import CharacterManager
 from world.world_builder import WorldBuilder
 from timeline.timeline_manager import TimelineManager
@@ -26,7 +21,6 @@ class ContinuityEngine:
     def check_character(self, name):
 
         if self.character_manager.get_character(name):
-
             return f"✓ Character '{name}' exists."
 
         return f"✗ Character '{name}' not found."
@@ -34,7 +28,6 @@ class ContinuityEngine:
     def check_world(self, world_name):
 
         if self.world_builder.get_world(world_name):
-
             return f"✓ World '{world_name}' exists."
 
         return f"✗ World '{world_name}' not found."
@@ -44,15 +37,41 @@ class ContinuityEngine:
         events = self.timeline_manager.get_events()
 
         if len(events) == 0:
-
             return "No timeline events."
 
         return f"{len(events)} timeline events found."
 
     def check_story(self):
 
+        timeline_result = self.check_timeline()
+
+        report = {
+            "status": "OK",
+            "timeline": timeline_result,
+            "characters": [],
+            "world": None
+        }
+
+        # Check all registered characters
+        for name in self.character_manager.list_characters():
+            report["characters"].append(
+                self.check_character(name)
+            )
+
+        # Check all registered worlds
+        for world_name in self.world_builder.list_worlds():
+            report["world"] = self.check_world(world_name)
+
         print("\n========== Story Report ==========\n")
 
-        print(self.check_timeline())
+        print(timeline_result)
+
+        for character in report["characters"]:
+            print(character)
+
+        if report["world"]:
+            print(report["world"])
 
         print("\n==================================")
+
+        return report

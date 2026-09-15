@@ -5,8 +5,13 @@ class ContextStage:
 
     def run(self, pipeline_context):
 
-        pipeline_context.project_context = self.builder.build(
-            pipeline_context.project
+        pipeline_context.project_context = (
+            self.builder.build(
+                pipeline_context.project,
+                pipeline_context.user_request
+            )
         )
+
+        print("✓ Project context built.")
 
         return pipeline_context

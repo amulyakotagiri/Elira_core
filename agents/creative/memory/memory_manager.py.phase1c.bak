@@ -1,0 +1,618 @@
+from memory.short_term_memory import ShortTermMemory
+from memory.long_term_memory import LongTermMemory
+
+from memory.retrieval import MemoryRetriever
+from memory.ranking import MemoryRanker
+
+from memory.sqlite_memory import SQLiteMemory
+from memory.embeddings import MemoryEmbedder
+from memory.vector_store import VectorMemoryStore
+
+
+class MemoryManager:
+    """
+    Main memory system for ELIRA.
+
+    Short-term memory:
+        Current Python session.
+
+    Long-term memory:
+        Persistent SQLite database.
+
+    Semantic memory:
+        FAISS vector index using sentence embeddings.
+
+    Architecture:
+
+        Memory
+           |
+           +---- SQLite
+           |
+           +---- Sentence Transformer
+                       |
+                       ↓
+                     FAISS
+    """
+
+    def __init__(
+        self,
+        database_path="data/memory/elira_memory.db",
+        vector_index_path="data/memory/faiss.index",
+        vector_metadata_path="data/memory/faiss_metadata.json"
+    ):
+
+        # =====================================================
+        # MEMORY LAYERS
+        # =====================================================
+
+        self.short = ShortTermMemory()
+
+        self.long = LongTermMemory()
+
+        # =====================================================
+        # TRADITIONAL RETRIEVAL
+        # =====================================================
+
+        self.retriever = MemoryRetriever()
+
+        self.ranker = MemoryRanker()
+
+        # =====================================================
+        # SQLITE
+        # =====================================================
+
+        self.database = SQLiteMemory(
+            database_path
+        )
+
+        # =====================================================
+        # EMBEDDINGS
+        # =====================================================
+
+        self.embedder = MemoryEmbedder()
+
+        # =====================================================
+        # FAISS
+        # =====================================================
+
+        self.vector_store = VectorMemoryStore(
+
+            dimension=self.embedder.dimension,
+
+            index_path=vector_index_path,
+
+            metadata_path=vector_metadata_path
+        )
+
+        # =====================================================
+        # LOAD SQLITE MEMORY
+        # =====================================================
+
+        self._load_persistent_memories()
+
+        # =====================================================
+        # REPAIR / SYNC FAISS
+        # =====================================================
+
+        self._sync_vector_store()
+
+    # =========================================================
+    # LOAD PERSISTENT MEMORY
+    # =========================================================
+
+    def _load_persistent_memories(self):
+
+        memories = self.database.all()
+
+        existing = {
+            (
+                memory.category,
+                memory.title
+            )
+
+            for memory in self.long.all()
+        }
+
+        for memory in memories:
+
+            key = (
+                memory.category,
+                memory.title
+            )
+
+            if key not in existing:
+
+                self.long.add(
+                    memory
+                )
+
+    # =========================================================
+    # BUILD SEARCH TEXT
+    # =========================================================
+
+    @staticmethod
+    def _memory_text(memory):
+
+        return " ".join(
+            [
+                memory.category,
+
+                memory.title,
+
+                memory.content,
+
+                " ".join(
+                    memory.tags
+                )
+            ]
+        )
+
+    # =========================================================
+    # SYNC FAISS WITH SQLITE
+    # =========================================================
+
+    def _sync_vector_store(self):
+
+        memories = self.database.all_with_ids()
+
+        for memory_id, memory in memories:
+
+            text = self._memory_text(
+                memory
+            )
+
+            embedding = self.embedder.encode(
+                text
+            )
+
+            self.vector_store.add(
+
+                memory_id,
+
+                embedding,
+
+                metadata={
+                    "category": memory.category,
+                    "title": memory.title
+                }
+            )
+
+    # =========================================================
+    # SHORT-TERM MEMORY
+    # =========================================================
+
+    def add_short(
+        self,
+        memory
+    ):
+
+        self.short.add(
+            memory
+        )
+
+    # =========================================================
+    # LONG-TERM MEMORY
+    # =========================================================
+
+    def add_long(
+        self,
+        memory
+    ):
+
+        # -----------------------------------------------------
+        # Save to SQLite first.
+        # SQLite is the source of truth.
+        # -----------------------------------------------------
+
+        memory_id = self.database.save(
+            memory
+        )
+
+        memory.memory_id = memory_id
+
+        # -----------------------------------------------------
+        # Update in-memory long-term memory.
+        # -----------------------------------------------------
+
+        existing_memory = None
+
+        for item in self.long.all():
+
+            if (
+                item.category == memory.category
+                and
+                item.title == memory.title
+            ):
+
+                existing_memory = item
+
+                break
+
+        if existing_memory:
+
+            existing_memory.content = memory.content
+            existing_memory.source = memory.source
+            existing_memory.importance = memory.importance
+            existing_memory.tags = memory.tags
+            existing_memory.metadata = memory.metadata
+            existing_memory.memory_id = memory_id
+
+        else:
+
+            self.long.add(
+                memory
+            )
+
+        # -----------------------------------------------------
+        # Generate embedding.
+        # -----------------------------------------------------
+
+        embedding = self.embedder.encode(
+            self._memory_text(
+                memory
+            )
+        )
+
+        # -----------------------------------------------------
+        # Store embedding in FAISS.
+        # -----------------------------------------------------
+
+        self.vector_store.add(
+
+            memory_id,
+
+            embedding,
+
+            metadata={
+                "category": memory.category,
+                "title": memory.title
+            }
+        )
+
+        return memory
+
+    # =========================================================
+    # NORMAL RETRIEVAL
+    # =========================================================
+
+    def retrieve(
+        self,
+        query,
+        limit=10
+    ):
+
+        memories = self.retriever.retrieve(
+
+            self.short,
+
+            self.long,
+
+            query
+        )
+
+        ranked = self.ranker.rank(
+
+            memories,
+
+            query
+        )
+
+        for memory in ranked:
+
+            memory.access()
+
+        return ranked[:limit]
+
+    # =========================================================
+    # SEMANTIC RETRIEVAL
+    # =========================================================
+
+    def semantic_retrieve(
+        self,
+        query,
+        limit=5
+    ):
+
+        # -----------------------------------------------------
+        # Convert query into embedding.
+        # -----------------------------------------------------
+
+        query_embedding = self.embedder.encode(
+            query
+        )
+
+        # -----------------------------------------------------
+        # Search FAISS.
+        # -----------------------------------------------------
+
+        vector_results = self.vector_store.search(
+
+            query_embedding,
+
+            limit
+        )
+
+        results = []
+
+        # -----------------------------------------------------
+        # Convert FAISS IDs back into memories.
+        # -----------------------------------------------------
+
+        for result in vector_results:
+
+            memory_id = result[
+                "memory_id"
+            ]
+
+            score = result[
+                "score"
+            ]
+
+            memory = self._get_memory_by_id(
+                memory_id
+            )
+
+            if memory is not None:
+
+                memory.access()
+
+                results.append(
+                    (
+                        memory,
+                        score
+                    )
+                )
+
+        return results
+
+    # =========================================================
+    # HYBRID RETRIEVAL
+    # =========================================================
+
+    def hybrid_retrieve(
+        self,
+        query,
+        limit=5
+    ):
+        """
+        Combines semantic and keyword retrieval.
+        """
+
+        semantic_results = self.semantic_retrieve(
+            query,
+            limit
+        )
+
+        keyword_results = self.retrieve(
+            query,
+            limit
+        )
+
+        combined = {}
+
+        # -----------------------------------------------------
+        # Semantic results
+        # -----------------------------------------------------
+
+        for memory, score in semantic_results:
+
+            key = (
+                memory.category,
+                memory.title
+            )
+
+            combined[key] = {
+                "memory": memory,
+                "semantic_score": score,
+                "keyword_score": 0
+            }
+
+        # -----------------------------------------------------
+        # Keyword results
+        # -----------------------------------------------------
+
+        for memory in keyword_results:
+
+            key = (
+                memory.category,
+                memory.title
+            )
+
+            if key not in combined:
+
+                combined[key] = {
+                    "memory": memory,
+                    "semantic_score": 0,
+                    "keyword_score": 1
+                }
+
+            else:
+
+                combined[key][
+                    "keyword_score"
+                ] = 1
+
+        # -----------------------------------------------------
+        # Final ranking
+        # -----------------------------------------------------
+
+        results = []
+
+        for item in combined.values():
+
+            memory = item[
+                "memory"
+            ]
+
+            semantic_score = item[
+                "semantic_score"
+            ]
+
+            keyword_score = item[
+                "keyword_score"
+            ]
+
+            final_score = (
+
+                semantic_score * 0.7
+
+                +
+
+                keyword_score * 0.3
+
+                +
+
+                memory.importance * 0.01
+            )
+
+            results.append(
+                (
+                    memory,
+                    final_score
+                )
+            )
+
+        results.sort(
+            key=lambda item: item[1],
+            reverse=True
+        )
+
+        return results[:limit]
+
+    # =========================================================
+    # FIND MEMORY BY SQLITE ID
+    # =========================================================
+
+    def _get_memory_by_id(
+        self,
+        memory_id
+    ):
+
+        for memory in self.long.all():
+
+            if getattr(
+                memory,
+                "memory_id",
+                None
+            ) == memory_id:
+
+                return memory
+
+        # -----------------------------------------------------
+        # If not currently loaded, recover from SQLite.
+        # -----------------------------------------------------
+
+        for stored_id, memory in self.database.all_with_ids():
+
+            if stored_id == memory_id:
+
+                return memory
+
+        return None
+
+    # =========================================================
+    # UPDATE CHAPTER MEMORY
+    # =========================================================
+
+    def update_chapter_memory(
+        self,
+        chapter_number,
+        content,
+        project="ELIRA Novel"
+    ):
+        """
+        Update or create chapter memory.
+
+        The chapter is persisted to SQLite
+        and its semantic vector is updated in FAISS.
+        """
+
+        memory_title = (
+            f"Chapter {chapter_number}"
+        )
+
+        # -----------------------------------------------------
+        # EXISTING CHAPTER
+        # -----------------------------------------------------
+
+        for memory in self.long.all():
+
+            if (
+                memory.category == "Chapter"
+                and
+                memory.title == memory_title
+            ):
+
+                memory.content = content
+
+                memory.access()
+
+                memory.metadata[
+                    "project"
+                ] = project
+
+                memory.metadata[
+                    "chapter"
+                ] = chapter_number
+
+                # Persist
+                memory_id = self.database.update(
+                    memory
+                )
+
+                memory.memory_id = memory_id
+
+                # Update embedding
+                embedding = self.embedder.encode(
+                    self._memory_text(
+                        memory
+                    )
+                )
+
+                self.vector_store.add(
+
+                    memory_id,
+
+                    embedding,
+
+                    metadata={
+                        "category": memory.category,
+                        "title": memory.title
+                    }
+                )
+
+                return memory
+
+        # -----------------------------------------------------
+        # CREATE NEW CHAPTER MEMORY
+        # -----------------------------------------------------
+
+        from memory.memory import Memory
+
+        memory = Memory(
+
+            category="Chapter",
+
+            title=memory_title,
+
+            content=content,
+
+            source="Generated Chapter",
+
+            importance=8,
+
+            tags=[
+                f"chapter-{chapter_number}",
+                "story",
+                "generated"
+            ],
+
+            metadata={
+                "project": project,
+                "chapter": chapter_number
+            }
+        )
+
+        return self.add_long(
+            memory
+        )

@@ -9,86 +9,97 @@ from ai.manager.router import AIRouter
 registry = ModelRegistry()
 
 
-registry.register(
+models = [
 
     AIModel(
-
-        name="DeepSeek-V3",
-
+        name="DeepSeek",
         provider="OpenRouter",
-
         capabilities=[
-
             Capability.CREATIVE_WRITING
-
         ],
-
         context_window=128000,
-
         max_output_tokens=8192,
-
         supports_streaming=True,
-
         supports_tools=True,
-
         supports_json=True,
-
         is_local=False,
-
         priority=1
-
-    )
-
-)
-
-
-registry.register(
+    ),
 
     AIModel(
-
-        name="Qwen3-8B",
-
-        provider="Ollama",
-
+        name="GPT OSS",
+        provider="OpenRouter",
         capabilities=[
-
             Capability.CREATIVE_WRITING
-
         ],
-
-        context_window=32000,
-
-        max_output_tokens=4096,
-
+        context_window=64000,
+        max_output_tokens=8192,
         supports_streaming=True,
-
-        supports_tools=False,
-
+        supports_tools=True,
         supports_json=True,
+        is_local=False,
+        priority=3
+    ),
 
-        is_local=True,
-
+    AIModel(
+        name="Gemma",
+        provider="OpenRouter",
+        capabilities=[
+            Capability.CREATIVE_WRITING
+        ],
+        context_window=32000,
+        max_output_tokens=8192,
+        supports_streaming=True,
+        supports_tools=False,
+        supports_json=False,
+        is_local=False,
         priority=2
-
     )
 
-)
+]
 
 
-router = AIRouter(
+for model in models:
 
-    registry
+    registry.register(model)
 
-)
+
+router = AIRouter(registry)
+
 
 print()
 
-print("Creative Writing Models\n")
+print("Initial Ranked Models")
+
+print()
 
 for model in router.models_for(
-
     Capability.CREATIVE_WRITING
-
 ):
 
-    print(model)
+    print(model.name)
+
+
+print()
+
+print("Simulating DeepSeek Failures")
+
+deepseek = registry.get("DeepSeek")
+
+
+router.record_failure(deepseek)
+router.record_failure(deepseek)
+router.record_failure(deepseek)
+
+
+print()
+
+print("Models After DeepSeek Becomes Unhealthy")
+
+print()
+
+for model in router.models_for(
+    Capability.CREATIVE_WRITING
+):
+
+    print(model.name)

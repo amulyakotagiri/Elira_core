@@ -1,0 +1,56 @@
+﻿from enum import Enum
+
+
+class MemoryScope(str, Enum):
+    """
+    Visibility boundary for ELIRA memories.
+    """
+
+    PRIVATE = "private"
+    PROJECT = "project"
+    GLOBAL = "global"
+    SESSION = "session"
+
+
+def can_access(
+    memory_scope: str,
+    *,
+    agent_id: str | None = None,
+    owner_id: str | None = None,
+    project_id: str | None = None,
+) -> bool:
+    """
+    Initial scope policy.
+
+    PRIVATE:
+        Accessible only when the requesting agent/owner matches.
+
+    PROJECT:
+        Accessible to agents operating in the same project.
+
+    GLOBAL:
+        Accessible to all authorized agents.
+
+    SESSION:
+        Reserved for the active session layer.
+    """
+
+    scope = str(memory_scope).lower()
+
+    if scope == MemoryScope.GLOBAL.value:
+        return True
+
+    if scope == MemoryScope.PRIVATE.value:
+        return bool(
+            agent_id
+            and owner_id
+            and agent_id == owner_id
+        )
+
+    if scope == MemoryScope.PROJECT.value:
+        return bool(project_id)
+
+    if scope == MemoryScope.SESSION.value:
+        return True
+
+    return False

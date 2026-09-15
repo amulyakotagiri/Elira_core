@@ -1,0 +1,125 @@
+from memory.memory_manager import MemoryManager
+
+
+class MemoryContext:
+    """
+    Provides relevant ELIRA memories to AI agents.
+
+    Agents do not need to know about SQLite, FAISS,
+    embeddings, or retrieval internals.
+
+    They simply ask MemoryContext for relevant context.
+    """
+
+    def __init__(
+        self,
+        memory_manager=None
+    ):
+
+        self.memory_manager = (
+            memory_manager
+            or MemoryManager()
+        )
+
+    # =========================================================
+    # GET RELEVANT MEMORIES
+    # =========================================================
+
+    def retrieve(
+        self,
+        query,
+        limit=5
+    ):
+
+        return self.memory_manager.hybrid_retrieve(
+            query,
+            limit
+        )
+
+    # =========================================================
+    # BUILD AI CONTEXT
+    # =========================================================
+
+    def build_context(
+        self,
+        query,
+        limit=5
+    ):
+        """
+        Converts retrieved memories into text
+        that can be supplied to an AI prompt.
+        """
+
+        results = self.retrieve(
+            query,
+            limit
+        )
+
+        if not results:
+
+            return "No relevant memory was found."
+
+        lines = []
+
+        for index, item in enumerate(
+            results,
+            start=1
+        ):
+
+            memory = item[0]
+            score = item[1]
+
+            lines.append(
+                f"[Memory {index}]"
+            )
+
+            lines.append(
+                f"Category: {memory.category}"
+            )
+
+            lines.append(
+                f"Title: {memory.title}"
+            )
+
+            lines.append(
+                f"Importance: {memory.importance}"
+            )
+
+            lines.append(
+                f"Relevance: {score:.3f}"
+            )
+
+            lines.append(
+                f"Content: {memory.content}"
+            )
+
+            lines.append("")
+
+        return "\n".join(
+            lines
+        )
+
+    # =========================================================
+    # BUILD PROMPT SECTION
+    # =========================================================
+
+    def prompt_section(
+        self,
+        query,
+        limit=5
+    ):
+        """
+        Returns a ready-to-insert prompt section.
+        """
+
+        context = self.build_context(
+            query,
+            limit
+        )
+
+        return (
+            "RELEVANT ELIRA MEMORY\n"
+            "======================\n"
+            f"{context}\n"
+            "======================"
+        )

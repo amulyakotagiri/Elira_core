@@ -9,27 +9,41 @@ class OpenRouterMapper:
 
     DEFAULT_CAPABILITIES = [
 
+        # Creative writing
         Capability.CREATIVE_WRITING,
+        Capability.STORY_CONTINUATION,
+        Capability.STORY_PLANNING,
+        Capability.DIALOGUE_GENERATION,
+        Capability.SCENE_GENERATION,
+        Capability.CHARACTER_CREATION,
+        Capability.CHARACTER_ANALYSIS,
+        Capability.WORLD_BUILDING,
 
+        # Story analysis
+        Capability.TIMELINE_ANALYSIS,
+        Capability.STORY_CONTINUITY,
+        Capability.CHAPTER_SUMMARIZATION,
+
+        # Editing
+        Capability.STRUCTURAL_EDITING,
+        Capability.DEVELOPMENTAL_EDITING,
+        Capability.LINE_EDITING,
+        Capability.PROOFREADING,
+        Capability.STYLE_ANALYSIS,
+
+        # General
         Capability.BRAINSTORMING,
-
         Capability.SUMMARIZATION,
-
         Capability.RESEARCH,
-
         Capability.DOCUMENTATION
-
     ]
 
     @staticmethod
     def to_model(data):
 
         context = data.get(
-
             "context_length",
-
             8192
-
         )
 
         return AIModel(
@@ -38,7 +52,9 @@ class OpenRouterMapper:
 
             provider="OpenRouter",
 
-            capabilities=OpenRouterMapper.DEFAULT_CAPABILITIES,
+            capabilities=list(
+                OpenRouterMapper.DEFAULT_CAPABILITIES
+            ),
 
             context_window=context,
 
@@ -53,5 +69,4 @@ class OpenRouterMapper:
             is_local=False,
 
             priority=999
-
         )

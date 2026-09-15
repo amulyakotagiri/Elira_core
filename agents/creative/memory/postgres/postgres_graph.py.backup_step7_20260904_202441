@@ -1,0 +1,235 @@
+from __future__ import annotations
+
+import json
+
+import psycopg
+from psycopg import sql
+
+
+class PostgresGraphStore:
+    """
+    Apache AGE graph storage for ELIRA memory relationships.
+
+    PostgreSQL remains the canonical memory store.
+    Apache AGE represents relationships between PostgreSQL memory IDs.
+    """
+
+    def __init__(
+        self,
+        host: str = "localhost",
+        port: int = 5432,
+        database: str = "elira_memory",
+        user: str = "elira",
+        password: str = "elira_dev_password",
+        graph_name: str = "elira_memory_graph",
+    ):
+        self.connection_string = (
+            f"host={host} "
+            f"port={port} "
+            f"dbname={database} "
+            f"user={user} "
+            f"password={password}"
+        )
+
+        self.graph_name = graph_name
+
+    def _connect(self):
+        conn = psycopg.connect(self.connection_string)
+
+        with conn.cursor() as cur:
+            cur.execute("LOAD 'age'")
+            cur.execute(
+                "SET search_path = ag_catalog, public"
+            )
+
+        return conn
+
+    @staticmethod
+    def _escape_cypher_string(value: str) -> str:
+        """
+        Escape a Python string for use as a Cypher string literal.
+        """
+
+        return (
+            str(value)
+            .replace("\\", "\\\\")
+            .replace("'", "\\'")
+        )
+
+    def graph_exists(self) -> bool:
+        """
+        Return True when the configured AGE graph exists.
+        """
+
+        with self._connect() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT EXISTS (
+                        SELECT 1
+                        FROM ag_catalog.ag_graph
+                        WHERE name = %s
+                    )
+                    """,
+                    (self.graph_name,),
+                )
+
+                return bool(cur.fetchone()[0])
+
+    def add_memory_node(
+        self,
+        memory_id: int,
+        title: str = "",
+        category: str = "",
+    ) -> None:
+        """
+        Create or update a graph node representing a memory.
+        """
+
+        memory_id = int(memory_id)
+
+        safe_title = self._escape_cypher_string(title)
+        safe_category = self._escape_cypher_string(category)
+
+        query = f"""
+            SELECT *
+            FROM cypher('{self.graph_name}', $$
+                MERGE (m:Memory {{memory_id: {memory_id}}})
+                SET
+                    m.title = '{safe_title}',
+                    m.category = '{safe_category}'
+                RETURN m
+            $$) AS (m agtype);
+        """
+
+        with self._connect() as conn:
+            with conn.cursor() as cur:
+                cur.execute(query)
+                cur.fetchall()
+
+    def add_relationship(
+        self,
+        source_memory_id: int,
+        target_memory_id: int,
+        relationship_type: str,
+        strength: float = 1.0,
+    ) -> None:
+        """
+        Create or update a relationship between two memory nodes.
+        """
+
+        source_memory_id = int(source_memory_id)
+        target_memory_id = int(target_memory_id)
+        strength = float(strength)
+
+        if not relationship_type:
+            raise ValueError(
+                "relationship_type cannot be empty."
+            )
+
+        # AGE relationship labels cannot be SQL parameters.
+        # Restrict them to safe identifier characters.
+        if not relationship_type.replace("_", "").isalnum():
+            raise ValueError(
+                "relationship_type must contain only "
+                "letters, numbers, and underscores."
+            )
+
+        query = f"""
+            SELECT *
+            FROM cypher('{self.graph_name}', $$
+                MATCH
+                    (source:Memory {{
+                        memory_id: {source_memory_id}
+                    }}),
+                    (target:Memory {{
+                        memory_id: {target_memory_id}
+                    }})
+                MERGE
+                    (source)-[r:{relationship_type}]->(target)
+                SET
+                    r.strength = {strength}
+                RETURN r
+            $$) AS (r agtype);
+        """
+
+        with self._connect() as conn:
+            with conn.cursor() as cur:
+                cur.execute(query)
+                cur.fetchall()
+
+    def related_memory_ids(
+        self,
+        memory_id: int,
+    ) -> list[int]:
+        """
+        Return memory IDs connected to the supplied memory node
+        in either direction.
+        """
+
+        memory_id = int(memory_id)
+
+        query = f"""
+            SELECT related
+            FROM cypher('{self.graph_name}', $$
+                MATCH
+                    (m:Memory {{
+                        memory_id: {memory_id}
+                    }})-[r]-(other:Memory)
+                RETURN other.memory_id
+            $$) AS (related agtype);
+        """
+
+        results = []
+
+        with self._connect() as conn:
+            with conn.cursor() as cur:
+                cur.execute(query)
+
+                for row in cur.fetchall():
+                    value = row[0]
+
+                    # AGE agtype values may be returned as their
+                    # textual representation depending on driver
+                    # configuration.
+                    text = str(value)
+
+                    try:
+                        related_id = int(text)
+                    except ValueError:
+                        related_id = int(
+                            json.loads(text)
+                        )
+
+                    if related_id not in results:
+                        results.append(related_id)
+
+        return results
+
+    def delete_memory_node(
+        self,
+        memory_id: int,
+    ) -> None:
+        """
+        Delete a memory node and all attached relationships.
+        """
+
+        memory_id = int(memory_id)
+
+        query = f"""
+            SELECT *
+            FROM cypher('{self.graph_name}', $$
+                MATCH (
+                    m:Memory {{
+                        memory_id: {memory_id}
+                    }}
+                )
+                DETACH DELETE m
+                RETURN 1
+            $$) AS (result agtype);
+        """
+
+        with self._connect() as conn:
+            with conn.cursor() as cur:
+                cur.execute(query)
+                cur.fetchall()

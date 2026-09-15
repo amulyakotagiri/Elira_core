@@ -1,0 +1,241 @@
+import os
+import json
+import numpy as np
+import faiss
+
+
+class VectorMemoryStore:
+    """
+    FAISS-based semantic memory index for ELIRA.
+
+    SQLite remains the permanent source of truth.
+    FAISS stores vectors for fast semantic similarity search.
+    """
+
+    def __init__(
+        self,
+        dimension=384,
+        index_path="data/memory/faiss.index",
+        metadata_path="data/memory/faiss_metadata.json"
+    ):
+
+        self.dimension = dimension
+
+        self.index_path = index_path
+        self.metadata_path = metadata_path
+
+        os.makedirs(
+            os.path.dirname(self.index_path),
+            exist_ok=True
+        )
+
+        self.index = faiss.IndexIDMap2(
+            faiss.IndexFlatIP(
+                self.dimension
+            )
+        )
+
+        self.metadata = {}
+
+        self._load()
+
+    # =========================================================
+    # LOAD
+    # =========================================================
+
+    def _load(self):
+
+        if os.path.exists(self.index_path):
+
+            self.index = faiss.read_index(
+                self.index_path
+            )
+
+        if os.path.exists(
+            self.metadata_path
+        ):
+
+            with open(
+                self.metadata_path,
+                "r",
+                encoding="utf-8"
+            ) as file:
+
+                self.metadata = json.load(
+                    file
+                )
+
+    # =========================================================
+    # SAVE
+    # =========================================================
+
+    def _save(self):
+
+        faiss.write_index(
+            self.index,
+            self.index_path
+        )
+
+        with open(
+            self.metadata_path,
+            "w",
+            encoding="utf-8"
+        ) as file:
+
+            json.dump(
+                self.metadata,
+                file,
+                indent=4,
+                ensure_ascii=False
+            )
+
+    # =========================================================
+    # ADD MEMORY
+    # =========================================================
+
+    def add(
+        self,
+        memory_id: int,
+        embedding,
+        metadata=None
+    ):
+
+        vector = np.asarray(
+            embedding,
+            dtype="float32"
+        ).reshape(
+            1,
+            -1
+        )
+
+        if vector.shape[1] != self.dimension:
+
+            raise ValueError(
+                f"Expected embedding dimension "
+                f"{self.dimension}, "
+                f"got {vector.shape[1]}"
+            )
+
+        ids = np.array(
+            [memory_id],
+            dtype="int64"
+        )
+
+        # Remove an existing vector with
+        # the same memory ID first.
+        self.index.remove_ids(
+            ids
+        )
+
+        self.index.add_with_ids(
+            vector,
+            ids
+        )
+
+        self.metadata[
+            str(memory_id)
+        ] = metadata or {}
+
+        self._save()
+
+    # =========================================================
+    # SEARCH
+    # =========================================================
+
+    def search(
+        self,
+        embedding,
+        limit=5
+    ):
+
+        if self.index.ntotal == 0:
+
+            return []
+
+        vector = np.asarray(
+            embedding,
+            dtype="float32"
+        ).reshape(
+            1,
+            -1
+        )
+
+        scores, ids = self.index.search(
+            vector,
+            min(
+                limit,
+                self.index.ntotal
+            )
+        )
+
+        results = []
+
+        for score, memory_id in zip(
+            scores[0],
+            ids[0]
+        ):
+
+            if memory_id == -1:
+                continue
+
+            results.append(
+                {
+                    "memory_id": int(memory_id),
+                    "score": float(score),
+                    "metadata": self.metadata.get(
+                        str(memory_id),
+                        {}
+                    )
+                }
+            )
+
+        return results
+
+    # =========================================================
+    # REMOVE
+    # =========================================================
+
+    def remove(
+        self,
+        memory_id: int
+    ):
+
+        ids = np.array(
+            [memory_id],
+            dtype="int64"
+        )
+
+        self.index.remove_ids(
+            ids
+        )
+
+        self.metadata.pop(
+            str(memory_id),
+            None
+        )
+
+        self._save()
+
+    # =========================================================
+    # COUNT
+    # =========================================================
+
+    def count(self):
+
+        return self.index.ntotal
+
+    # =========================================================
+    # CLEAR
+    # =========================================================
+
+    def clear(self):
+
+        self.index = faiss.IndexIDMap2(
+            faiss.IndexFlatIP(
+                self.dimension
+            )
+        )
+
+        self.metadata = {}
+
+        self._save()

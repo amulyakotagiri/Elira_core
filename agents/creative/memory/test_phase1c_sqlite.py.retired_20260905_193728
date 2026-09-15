@@ -1,0 +1,197 @@
+﻿from memory.sqlite_memory import SQLiteMemory
+from memory.memory import Memory
+
+
+print("=" * 60)
+print("ELIRA MEMORY PHASE 1C TEST")
+print("=" * 60)
+
+
+db = SQLiteMemory(
+    "data/memory/elira_memory.db"
+)
+
+
+# =========================================================
+# EXISTING DATA TEST
+# =========================================================
+
+print()
+print("EXISTING MEMORY TEST")
+print("-" * 60)
+
+before_count = db.count()
+
+print("Existing memories:", before_count)
+
+assert before_count == 14
+
+existing = db.all()
+
+assert len(existing) == 14
+
+print("Existing memories loaded:", len(existing))
+print("EXISTING DATA: PASSED")
+
+
+# =========================================================
+# ENHANCED MEMORY SAVE
+# =========================================================
+
+print()
+print("ENHANCED MEMORY SAVE TEST")
+print("-" * 60)
+
+test_memory = Memory(
+    category="system_test",
+    title="Phase 1C Integration Test",
+    content="Temporary test memory for ELIRA hybrid memory integration.",
+    source="phase1c_test",
+    importance=1,
+    tags=["test", "phase1c"],
+)
+
+test_memory.scope = "private"
+test_memory.agent_id = "creative_test_agent"
+test_memory.owner_id = "creative_test_agent"
+test_memory.project_id = "ELIRA_TEST"
+test_memory.confidence = 0.95
+
+test_memory.add_provenance(
+    "test",
+    "phase1c"
+)
+
+test_memory.decay_rate = 0.01
+test_memory.status = "active"
+test_memory.version = 1
+
+
+memory_id = db.save(
+    test_memory
+)
+
+print("Created test memory ID:", memory_id)
+
+assert memory_id is not None
+
+print("ENHANCED MEMORY SAVE: PASSED")
+
+
+# =========================================================
+# ENHANCED MEMORY LOAD
+# =========================================================
+
+print()
+print("ENHANCED MEMORY LOAD TEST")
+print("-" * 60)
+
+loaded = db.search(
+    "Phase 1C Integration Test"
+)
+
+assert len(loaded) >= 1
+
+found = None
+
+for memory in loaded:
+
+    if memory.title == "Phase 1C Integration Test":
+
+        found = memory
+        break
+
+
+assert found is not None
+
+print("Loaded title:", found.title)
+print("Scope:", found.scope)
+print("Agent ID:", found.agent_id)
+print("Owner ID:", found.owner_id)
+print("Project ID:", found.project_id)
+print("Confidence:", found.confidence)
+print("Provenance:", found.provenance)
+print("Decay rate:", found.decay_rate)
+print("Status:", found.status)
+print("Version:", found.version)
+
+assert found.scope == "private"
+assert found.agent_id == "creative_test_agent"
+assert found.owner_id == "creative_test_agent"
+assert found.project_id == "ELIRA_TEST"
+assert found.confidence == 0.95
+assert found.provenance["test"] == "phase1c"
+assert found.decay_rate == 0.01
+assert found.status == "active"
+assert found.version == 1
+
+print("ENHANCED MEMORY LOAD: PASSED")
+
+
+# =========================================================
+# ORIGINAL DATA STILL PRESENT
+# =========================================================
+
+print()
+print("DATA PRESERVATION TEST")
+print("-" * 60)
+
+after_count = db.count()
+
+print("Memory count after test:", after_count)
+
+assert after_count == 15
+
+original_memories = db.search(
+    "Elira"
+)
+
+print(
+    "Existing Elira memories still available:",
+    len(original_memories)
+)
+
+print("DATA PRESERVATION: PASSED")
+
+
+# =========================================================
+# CLEANUP TEST MEMORY
+# =========================================================
+
+print()
+print("TEST CLEANUP")
+print("-" * 60)
+
+db.delete(
+    "system_test",
+    "Phase 1C Integration Test"
+)
+
+final_count = db.count()
+
+print("Memory count after cleanup:", final_count)
+
+assert final_count == 14
+
+print("TEST MEMORY REMOVED")
+print("ORIGINAL MEMORY COUNT RESTORED")
+
+
+# =========================================================
+# FINAL
+# =========================================================
+
+print()
+print("=" * 60)
+print("PHASE 1C TEST COMPLETE")
+print("=" * 60)
+
+print("EXISTING DATA: PASSED")
+print("ENHANCED MEMORY SAVE: PASSED")
+print("ENHANCED MEMORY LOAD: PASSED")
+print("DATA PRESERVATION: PASSED")
+print("CLEANUP: PASSED")
+
+print()
+print("PHASE 1C STATUS: SUCCESS")
+print("=" * 60)
