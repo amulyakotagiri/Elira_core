@@ -2,11 +2,8 @@
 from creative_manager import CreativeManager
 
 from continuity.continuity_engine import ContinuityEngine
-
 from writing.writing_assistant import WritingAssistant
-
 from style.style_guardian import StyleGuardian
-
 from documentation.documentation_engine import DocumentationEngine
 
 from editing.structural_editor import StructuralEditor
@@ -15,7 +12,6 @@ from editing.line_editor import LineEditor
 from editing.proofreader import Proofreader
 
 from memory.memory_manager import MemoryManager
-
 from context.context_builder import ContextBuilder
 
 from chapter.chapter_manager import ChapterManager
@@ -60,29 +56,19 @@ class CreativeDirector:
     def __init__(self):
 
         self.state = CreativeState()
-
         self.projects = CreativeManager()
-
         self.chapters = ChapterManager()
-
         self.characters = CharacterManager()
-
         self.world = WorldBuilder()
-
         self.timeline = TimelineManager()
 
         self.writer = WritingAssistant()
-
         self.style = StyleGuardian()
-
         self.documentation = DocumentationEngine()
 
         self.structural = StructuralEditor()
-
         self.developmental = DevelopmentalEditor()
-
         self.line = LineEditor()
-
         self.proofreader = Proofreader()
 
         self.memory = MemoryManager()
@@ -98,19 +84,11 @@ class CreativeDirector:
             memory_manager=self.memory
         )
 
-        # -------------------------------------------------
-        # CONTINUITY ENGINE
-        # -------------------------------------------------
-
         self.continuity = ContinuityEngine(
             character_manager=self.characters,
             world_builder=self.world,
             timeline_manager=self.timeline
         )
-
-        # -------------------------------------------------
-        # MANUSCRIPT
-        # -------------------------------------------------
 
         self.manuscript = Manuscript(
             title="ELIRA Manuscript",
@@ -119,10 +97,6 @@ class CreativeDirector:
         )
 
         self.manuscript_exporter = ManuscriptExporter()
-
-        # -------------------------------------------------
-        # AI REGISTRIES
-        # -------------------------------------------------
 
         self.model_registry = ModelRegistry()
 
@@ -160,18 +134,10 @@ class CreativeDirector:
             HuggingFaceProvider()
         )
 
-        # -------------------------------------------------
-        # AI MANAGER
-        # -------------------------------------------------
-
         self.ai_manager = AIManager(
             self.model_registry,
             self.provider_registry
         )
-
-        # -------------------------------------------------
-        # PIPELINE
-        # -------------------------------------------------
 
         self.pipeline = Pipeline()
 
@@ -193,6 +159,10 @@ class CreativeDirector:
         self.manuscript.title = project.title
         self.manuscript.genre = project.genre
 
+        self.characters.set_project(project.title)
+        self.world.set_project(project.title)
+        self.timeline.set_project(project.title)
+
         self._restore_manuscript_chapters()
 
         return project
@@ -204,7 +174,6 @@ class CreativeDirector:
         )
 
         if project is None:
-
             raise ValueError(
                 f"Project '{title}' was not found."
             )
@@ -214,6 +183,10 @@ class CreativeDirector:
         self.manuscript.title = project.title
         self.manuscript.genre = project.genre
 
+        self.characters.set_project(project.title)
+        self.world.set_project(project.title)
+        self.timeline.set_project(project.title)
+
         self._restore_manuscript_chapters()
 
         return project
@@ -221,7 +194,6 @@ class CreativeDirector:
     def save_project(self):
 
         if not self.state.current_project:
-
             raise ValueError(
                 "No current project is selected."
             )
@@ -231,7 +203,6 @@ class CreativeDirector:
         )
 
         if project is None:
-
             raise ValueError(
                 f"Project '{self.state.current_project}' "
                 "was not found."
@@ -239,14 +210,13 @@ class CreativeDirector:
 
         project.genre = self.manuscript.genre
 
-        self.projects.save_project(
-            project
-        )
+        project.characters = self.characters.list_characters()
+
+        self.projects.save_project(project)
 
         return project
 
     def list_projects(self):
-
         return self.projects.list_projects()
 
     # =====================================================
@@ -258,9 +228,7 @@ class CreativeDirector:
         self.pipeline = Pipeline()
 
         self.pipeline.add_stage(
-            ContextStage(
-                self.context_builder
-            )
+            ContextStage(self.context_builder)
         )
 
         self.pipeline.add_stage(
@@ -268,21 +236,15 @@ class CreativeDirector:
         )
 
         self.pipeline.add_stage(
-            InferenceStage(
-                self.ai_manager
-            )
+            InferenceStage(self.ai_manager)
         )
 
         self.pipeline.add_stage(
-            StyleStage(
-                self.style
-            )
+            StyleStage(self.style)
         )
 
         self.pipeline.add_stage(
-            ContinuityStage(
-                self.continuity
-            )
+            ContinuityStage(self.continuity)
         )
 
         self.pipeline.add_stage(
@@ -301,15 +263,12 @@ class CreativeDirector:
             )
         )
 
-
     def _restore_manuscript_chapters(self):
-        """
-        Restore persisted non-empty chapters from ChapterManager
-        into the current in-memory Manuscript.
-        """
+
         self.manuscript.chapters.clear()
 
         for chapter in self.chapters.chapters.values():
+
             if not chapter.draft:
                 continue
 
@@ -318,6 +277,7 @@ class CreativeDirector:
                 content=chapter.draft,
                 title=chapter.title
             )
+
     def attach_continuity(self, continuity):
 
         self.continuity = continuity
@@ -363,13 +323,9 @@ class CreativeDirector:
         )
 
         if result.response:
-
             print(
                 "Reason:",
                 result.response.error
             )
 
         return ""
-
-
-

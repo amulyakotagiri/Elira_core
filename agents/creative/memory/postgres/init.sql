@@ -88,7 +88,7 @@ CREATE TABLE IF NOT EXISTS public.memory_embeddings (
         REFERENCES public.memories(id)
         ON DELETE CASCADE,
 
-    embedding vector(1536),
+    embedding vector(384),
 
     model TEXT,
 
