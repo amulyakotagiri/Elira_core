@@ -18,6 +18,7 @@ from chapter.chapter_manager import ChapterManager
 from character.character_manager import CharacterManager
 from world.world_builder import WorldBuilder
 from timeline.timeline_manager import TimelineManager
+from story.story_thread_manager import StoryThreadManager
 
 from schemas.pipeline_context import PipelineContext
 
@@ -61,6 +62,7 @@ class CreativeDirector:
         self.characters = CharacterManager()
         self.world = WorldBuilder()
         self.timeline = TimelineManager()
+        self.story_threads = StoryThreadManager()
 
         self.writer = WritingAssistant()
         self.style = StyleGuardian()
@@ -81,7 +83,8 @@ class CreativeDirector:
             timeline_manager=self.timeline,
             style_guardian=self.style,
             documentation_engine=self.documentation,
-            memory_manager=self.memory
+            memory_manager=self.memory,
+            story_thread_manager=self.story_threads
         )
 
         self.continuity = ContinuityEngine(
@@ -162,6 +165,7 @@ class CreativeDirector:
         self.characters.set_project(project.title)
         self.world.set_project(project.title)
         self.timeline.set_project(project.title)
+        self.story_threads.set_project(project.title)
 
         self._restore_manuscript_chapters()
 
@@ -186,6 +190,7 @@ class CreativeDirector:
         self.characters.set_project(project.title)
         self.world.set_project(project.title)
         self.timeline.set_project(project.title)
+        self.story_threads.set_project(project.title)
 
         self._restore_manuscript_chapters()
 

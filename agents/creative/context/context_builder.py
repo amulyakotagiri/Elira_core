@@ -13,6 +13,7 @@ class ContextBuilder:
         - Characters
         - World
         - Timeline
+        - Story threads
         - Style
         - Documentation notes
         - Long-term memory
@@ -28,7 +29,8 @@ class ContextBuilder:
         timeline_manager,
         style_guardian,
         documentation_engine,
-        memory_manager=None
+        memory_manager=None,
+        story_thread_manager=None
     ):
         self.project_manager = project_manager
         self.chapter_manager = chapter_manager
@@ -38,6 +40,7 @@ class ContextBuilder:
         self.style_guardian = style_guardian
         self.documentation = documentation_engine
         self.memory_manager = memory_manager
+        self.story_thread_manager = story_thread_manager
 
     # =========================================================
     # CHAPTER NUMBER
@@ -48,7 +51,6 @@ class ContextBuilder:
         Detect an explicitly requested chapter number.
 
         Examples:
-
             Chapter 8
             Continue with Chapter 9
             Continue Chapter 10
@@ -89,7 +91,7 @@ class ContextBuilder:
 
             Chapter 10
                  |
-              FOLLOWS
+               FOLLOWS
                  |
             Chapter 11
 
@@ -101,23 +103,16 @@ class ContextBuilder:
             return None
 
         try:
-            chapter_number = int(
-                chapter_number
-            )
-
+            chapter_number = int(chapter_number)
         except (TypeError, ValueError):
             return None
 
-        previous_number = (
-            chapter_number - 1
-        )
+        previous_number = chapter_number - 1
 
         if previous_number < 1:
             return None
 
-        previous_title = (
-            f"Chapter {previous_number}"
-        )
+        previous_title = f"Chapter {previous_number}"
 
         # =====================================================
         # FIRST: FIND THE PREVIOUS CHAPTER MEMORY
@@ -170,9 +165,7 @@ class ContextBuilder:
 
             current_memory = None
 
-            current_title = (
-                f"Chapter {chapter_number}"
-            )
+            current_title = f"Chapter {chapter_number}"
 
             for memory in self.memory_manager.database.all():
 
@@ -208,7 +201,6 @@ class ContextBuilder:
             # -------------------------------------------------
 
             if current_memory is None:
-
                 return previous_memory
 
             # -------------------------------------------------
@@ -223,7 +215,6 @@ class ContextBuilder:
             )
 
             if previous_memory.memory_id in related_ids:
-
                 return previous_memory
 
         except Exception as error:
@@ -241,6 +232,83 @@ class ContextBuilder:
             return previous_memory
 
         return previous_memory
+
+    # =========================================================
+    # STORY THREADS
+    # =========================================================
+
+    def _load_story_threads(self):
+        """
+        Load unresolved story threads for the active project.
+
+        Only threads that are not resolved are included in
+        the AI context.
+        """
+
+        if not self.story_thread_manager:
+            return []
+
+        try:
+            threads = self.story_thread_manager.list_threads()
+
+            unresolved = []
+
+            for thread_name in threads:
+
+                thread = self.story_thread_manager.get_thread(
+                    thread_name
+                )
+
+                if thread is None:
+                    continue
+
+                status = (
+                    getattr(thread, "status", "Open")
+                    or "Open"
+                )
+
+                if status.lower() in {
+                    "resolved",
+                    "closed",
+                    "complete",
+                    "completed"
+                }:
+                    continue
+
+                description = (
+                    getattr(thread, "description", "")
+                    or ""
+                )
+
+                developments = (
+                    getattr(thread, "developments", [])
+                    or []
+                )
+
+                parts = [thread.name]
+
+                if description:
+                    parts.append(description)
+
+                if developments:
+                    parts.append(
+                        "Developments: "
+                        + "; ".join(developments)
+                    )
+
+                unresolved.append(
+                    " — ".join(parts)
+                )
+
+            return unresolved
+
+        except Exception as error:
+
+            print(
+                f"⚠ Story thread context lookup failed: {error}"
+            )
+
+            return []
 
     # =========================================================
     # BUILD
@@ -265,7 +333,6 @@ class ContextBuilder:
         )
 
         if project:
-
             context.genre = project.genre
 
         # =====================================================
@@ -288,9 +355,7 @@ class ContextBuilder:
 
         if requested_chapter_number is not None:
 
-            chapter_number = (
-                requested_chapter_number
-            )
+            chapter_number = requested_chapter_number
 
         elif chapters:
 
@@ -404,7 +469,6 @@ class ContextBuilder:
         )
 
         if worlds:
-
             context.world = worlds[0]
 
         # =====================================================
@@ -417,6 +481,14 @@ class ContextBuilder:
                 self.timeline_manager.get_events()
             )
         ]
+
+        # =====================================================
+        # STORY THREADS
+        # =====================================================
+
+        context.unresolved_threads = (
+            self._load_story_threads()
+        )
 
         # =====================================================
         # STYLE
