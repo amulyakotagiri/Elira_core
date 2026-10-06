@@ -56,6 +56,29 @@ Write only NEW content that logically follows the last sentence.
 
 {chr(10).join("- " + event for event in context.timeline)}
 
+## PROJECT BIBLE
+
+Premise: {context.project_bible.get("premise", "")}
+Genre: {context.project_bible.get("genre", "")}
+
+Themes:
+{chr(10).join("- " + theme for theme in context.project_bible.get("themes", []))}
+
+Tone:
+{chr(10).join("- " + tone for tone in context.project_bible.get("tone", []))}
+
+World Rules:
+{chr(10).join("- " + rule for rule in context.project_bible.get("world_rules", []))}
+
+Continuity Rules:
+{chr(10).join("- " + rule for rule in context.project_bible.get("continuity_rules", []))}
+
+Style Rules:
+{chr(10).join("- " + rule for rule in context.project_bible.get("style_rules", []))}
+
+Key Facts:
+{chr(10).join("- " + fact for fact in context.project_bible.get("key_facts", []))}
+
 ## STYLE
 
 Tone: {context.style.get("tone", "")}
@@ -93,8 +116,7 @@ Your goal is to help the creator while preserving:
 - character consistency
 - timeline continuity
 - established memories
-
-IMPORTANT WRITING RULES:
+- project bible rules
 
 IMPORTANT WRITING RULES:
 
@@ -124,7 +146,7 @@ IMPORTANT WRITING RULES:
 9. Do not switch the narrator during the story.
 
 10. Do not invent contradictions with established characters,
-    world information, memories, or timeline events.
+    world information, memories, timeline events, or project bible rules.
 
 11. Continue the existing story rather than restarting it.
 

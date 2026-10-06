@@ -30,7 +30,8 @@ class ContextBuilder:
         style_guardian,
         documentation_engine,
         memory_manager=None,
-        story_thread_manager=None
+        story_thread_manager=None,
+        project_bible_manager=None
     ):
         self.project_manager = project_manager
         self.chapter_manager = chapter_manager
@@ -41,6 +42,7 @@ class ContextBuilder:
         self.documentation = documentation_engine
         self.memory_manager = memory_manager
         self.story_thread_manager = story_thread_manager
+        self.project_bible_manager = project_bible_manager
 
     # =========================================================
     # CHAPTER NUMBER
@@ -311,6 +313,41 @@ class ContextBuilder:
             return []
 
     # =========================================================
+    # PROJECT BIBLE
+    # =========================================================
+
+    def _load_project_bible(self):
+        if not self.project_bible_manager:
+            return {}
+
+        try:
+            bible = self.project_bible_manager.get_bible()
+
+            if bible is None:
+                return {}
+
+            return {
+                "premise": bible.premise,
+                "genre": bible.genre,
+                "themes": list(bible.themes),
+                "tone": list(bible.tone),
+                "characters": list(bible.characters),
+                "locations": list(bible.locations),
+                "timeline_events": list(bible.timeline_events),
+                "story_threads": list(bible.story_threads),
+                "world_rules": list(bible.world_rules),
+                "continuity_rules": list(bible.continuity_rules),
+                "style_rules": list(bible.style_rules),
+                "key_facts": list(bible.key_facts),
+                "notes": list(bible.notes),
+                "metadata": dict(bible.metadata),
+            }
+
+        except Exception as error:
+            print(f"⚠ Project Bible context lookup failed: {error}")
+            return {}
+
+    # =========================================================
     # BUILD
     # =========================================================
 
@@ -470,6 +507,12 @@ class ContextBuilder:
 
         if worlds:
             context.world = worlds[0]
+
+        # =====================================================
+        # PROJECT BIBLE
+        # =====================================================
+
+        context.project_bible = self._load_project_bible()
 
         # =====================================================
         # TIMELINE
