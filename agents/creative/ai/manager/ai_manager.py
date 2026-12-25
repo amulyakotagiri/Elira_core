@@ -154,6 +154,11 @@ class AIManager:
 
             models = preferred + remaining
 
+        if not preferred_provider and not preferred_model:
+            models.sort(
+                key=lambda m: 0 if "groq" in (getattr(m, "provider", "") or "").lower() else 1
+            )
+
         print()
 
         print(

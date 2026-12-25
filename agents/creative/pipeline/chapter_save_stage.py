@@ -23,9 +23,20 @@ class ChapterSaveStage:
 
         self.exporter = ManuscriptExporter()
 
-    def run(self, pipeline_context):
+    STORY_KEYWORDS = {
+        "chapter", "novel", "continue", "scene", "story", "silas",
+        "vault", "archivist", "protagonist", "plot", "manuscript",
+    }
 
-        print("Running Stage: ChapterSaveStage")
+    def _is_story_request(self, text: str) -> bool:
+        lower = (text or "").lower()
+        return any(kw in lower for kw in self.STORY_KEYWORDS)
+
+    def run(self, pipeline_context):
+        if not self._is_story_request(getattr(pipeline_context, "user_request", "")):
+            print("? Standalone mode ? skipped chapter save & manuscript export.")
+            return pipeline_context
+
 
         response = pipeline_context.response
 

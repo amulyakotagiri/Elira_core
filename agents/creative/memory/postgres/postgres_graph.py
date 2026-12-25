@@ -60,7 +60,11 @@ class PostgresGraphStore:
         conn = psycopg.connect(self.connection_string)
 
         with conn.cursor() as cur:
-            cur.execute("LOAD 'age'")
+            try:
+                cur.execute("LOAD 'age'")
+            except Exception:
+                conn.rollback()
+                return conn
             cur.execute("SET search_path = ag_catalog, public")
 
         return conn

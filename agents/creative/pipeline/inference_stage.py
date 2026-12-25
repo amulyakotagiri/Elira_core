@@ -12,7 +12,6 @@ class InferenceStage:
 
     def run(self, pipeline_context):
 
-        print("Running Stage: InferenceStage")
 
         request = AIRequest(
             user_prompt=pipeline_context.prompt,

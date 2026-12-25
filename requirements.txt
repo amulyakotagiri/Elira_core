@@ -1,0 +1,7 @@
+psycopg[binary]
+sympy
+sentence-transformers
+pgvector
+python-dotenv
+python-docx
+reportlab

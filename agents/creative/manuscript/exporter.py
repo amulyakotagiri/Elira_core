@@ -47,7 +47,7 @@ class ManuscriptExporter:
 
         path = (
             self.output_directory
-            / f"{manuscript.title}.md"
+            / f"{(manuscript.title or '').strip() or 'manuscript'}.md"
         )
 
         content = (
@@ -74,7 +74,7 @@ class ManuscriptExporter:
 
         path = (
             self.output_directory
-            / f"{manuscript.title}.txt"
+            / f"{(manuscript.title or '').strip() or 'manuscript'}.txt"
         )
 
         content = (
@@ -101,7 +101,7 @@ class ManuscriptExporter:
 
         path = (
             self.output_directory
-            / f"{manuscript.title}.docx"
+            / f"{(manuscript.title or '').strip() or 'manuscript'}.docx"
         )
 
         document = Document()
@@ -262,7 +262,7 @@ class ManuscriptExporter:
 
         path = (
             self.output_directory
-            / f"{manuscript.title}.pdf"
+            / f"{(manuscript.title or '').strip() or 'manuscript'}.pdf"
         )
 
         document = SimpleDocTemplate(
@@ -296,42 +296,34 @@ class ManuscriptExporter:
         # TITLE
         # --------------------------------------
 
-        story.append(
-            Paragraph(
-                manuscript.title,
-                title_style
-            )
-        )
-
-        story.append(
-            Spacer(1, 20)
-        )
-
-        if manuscript.author:
-
-            story.append(
-                Paragraph(
-                    manuscript.author,
-                    body_style
+        if (manuscript.title or "").strip() or manuscript.author or manuscript.genre:
+            if (manuscript.title or "").strip():
+                story.append(
+                    Paragraph(
+                        html.escape(manuscript.title),
+                        title_style
+                    )
                 )
-            )
+                story.append(Spacer(1, 20))
 
-            story.append(
-                Spacer(1, 10)
-            )
-
-        if manuscript.genre:
-
-            story.append(
-                Paragraph(
-                    manuscript.genre,
-                    body_style
+            if manuscript.author:
+                story.append(
+                    Paragraph(
+                        html.escape(manuscript.author),
+                        body_style
+                    )
                 )
-            )
+                story.append(Spacer(1, 10))
 
-        story.append(
-            PageBreak()
-        )
+            if manuscript.genre:
+                story.append(
+                    Paragraph(
+                        html.escape(manuscript.genre),
+                        body_style
+                    )
+                )
+
+            story.append(PageBreak())
 
         # --------------------------------------
         # CHAPTERS

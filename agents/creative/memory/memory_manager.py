@@ -2167,11 +2167,14 @@ class MemoryManager:
                 # CHAPTER SEQUENCE GRAPH
                 # -------------------------------------------------
 
-                self.postgres_graph_store.add_memory_node(
+                try:
+                    self.postgres_graph_store.add_memory_node(
                     memory_id,
                     title=memory.title,
                     category=memory.category
-                )
+                    )
+                except Exception as e:
+                    print(f"[WARN] Graph store skipped: {e}")
 
                 self._link_chapter_sequence(
                     chapter_number,
@@ -2218,9 +2221,9 @@ class MemoryManager:
                 "chapter": chapter_number
             },
 
-            scope="project",
+            scope="project" if project else "global",
 
-            project_id=project,
+            project_id=project or None,
 
             confidence=1.0,
 
