@@ -1,0 +1,37 @@
+﻿services:
+
+  elira-postgres:
+
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: elira-postgres
+
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: elira
+      POSTGRES_PASSWORD: elira_dev_password
+      POSTGRES_DB: elira_memory
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - elira_postgres_data:/var/lib/postgresql
+      - ./init.sql:/docker-entrypoint-initdb.d/01-elira-memory.sql:ro
+
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U elira -d elira_memory"
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+
+  elira_postgres_data:

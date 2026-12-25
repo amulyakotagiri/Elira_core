@@ -10,7 +10,7 @@ from tools.filesystem.filesystem_tool import FilesystemTool
 from providers.model_router import ModelRouter
 from providers.ollama import OllamaProvider
 from agents.technical.technical_engineer import TechnicalEngineer
-
+from agents.creative.creative_agent import CreativeAgent
 class Kernel:
     """The central runtime of ELIRA Core."""
 
@@ -32,6 +32,8 @@ class Kernel:
         self.registry.register(self.workspace_manager)
         self.agent_manager = AgentManager()
         technical_engineer = TechnicalEngineer(kernel=self)
+        creative_director = CreativeAgent(kernel=self)
+        self.agent_manager.register(creative_director)
 
         self.agent_manager.register(technical_engineer)
 
