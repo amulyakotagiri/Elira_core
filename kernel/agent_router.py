@@ -2,7 +2,7 @@
 
 
 class AgentRouter:
-    """Hybrid router: combines unambiguous keyword scoring with semantic similarity."""
+    """Hybrid router: combines keyword matching and semantic similarity via weighted RRF + MRF tie-breaking."""
 
     AGENT_KEYWORDS = {
         "personal_finance_agent": {
@@ -11,6 +11,7 @@ class AgentRouter:
             "loan", "emi", "insurance", "compound", "investing", "investment",
             "rupees", "inr", "expense tracker", "retirement", "ppf", "elss",
             "income tax", "freelancer finance",
+            "groceries", "grocery", "rent", "spend", "spent", "personal",
         },
         "corporate_finance_agent": {
             "profit", "margin", "net profit", "gross margin", "revenue", "p&l",
@@ -26,11 +27,13 @@ class AgentRouter:
             "business model", "decision", "scale", "scaling", "growth plan",
             "market entry", "go to market", "gtm", "vision", "okrs", "okr",
             "swot", "pricing strategy",
+            "focus", "features", "build", "building", "trade-off", "tradeoff",
         },
         "marketing_agent": {
             "marketing", "brand", "positioning", "messaging", "copywriting",
-            "content creation", "seo", "social media", "campaigns", "paid ads",
-            "lead generation", "landing pages", "customer acquisition",
+            "content creation", "seo", "social media", "campaign", "campaigns",
+            "paid ads", "lead generation", "landing page", "landing pages",
+            "customer acquisition", "linkedin", "launch", "zero-budget",
         },
         "sales_agent": {
             "sales", "sell", "selling", "outreach", "cold email", "cold dm",
@@ -58,26 +61,30 @@ class AgentRouter:
         "personal_finance_agent": (
             "Personal finance coaching, saving money, monthly budgets, emergency funds, "
             "SIP, mutual funds, debt management, loans, EMIs, personal investing, "
-            "compounding, and individual taxes in India."
+            "groceries, rent, compounding, and individual taxes in India."
         ),
         "corporate_finance_agent": (
             "Corporate finance, company accounting, income statement, P&L, revenue, "
-            "expenses, net profit margin, cash flow, burn rate, runway, unit economics, "
-            "invoices, GST, and business financial analysis."
+            "expenses, net profit margin, cash flow, burn rate, runway, "
+            "how fast a company runs out of money or goes broke, spending vs earning, "
+            "unit economics, invoices, GST, and business financial analysis."
         ),
         "strategy_agent": (
-            "Business strategy, competitive positioning, business models, "
-            "prioritization, go-to-market planning, pricing strategy, scaling, "
-            "SWOT analysis, OKRs, and high-level entrepreneurial decisions."
+            "Business strategy, deciding what to do next, trade-offs, "
+            "deciding whether to build more product features first or focus on getting customers, "
+            "competitive positioning, business models, prioritization, go-to-market planning, "
+            "pricing strategy, scaling, SWOT analysis, OKRs, and high-level entrepreneurial decisions."
         ),
         "marketing_agent": (
             "Marketing strategy, brand positioning, messaging, copywriting, "
-            "content creation, SEO, social media, campaigns, paid ads, "
+            "getting people to notice a new app or product without paying for ads, "
+            "organic growth, content creation, SEO, social media, campaigns, paid ads, "
             "lead generation, landing pages, and customer acquisition."
         ),
         "sales_agent": (
-            "Sales strategy, lead generation, customer relationship management, "
-            "negotiation, closing deals, and revenue growth."
+            "Sales coaching, outbound outreach, cold emails and DMs, discovery calls, "
+            "convincing a prospect who says the price is too expensive, pitch scripts, "
+            "objection handling, deal negotiation, pipeline management, and closing paying clients."
         ),
         "technical_engineer": (
             "Software engineering, writing programs, algorithms, math calculations, "
@@ -102,9 +109,9 @@ class AgentRouter:
         norm_b = math.sqrt(sum(y * y for y in b))
         return dot / (norm_a * norm_b) if norm_a and norm_b else 0.0
 
-    def _semantic_score(self, query: str) -> str | None:
+    def _semantic_scores(self, query: str) -> dict[str, float]:
         if self.embedder is None:
-            return None
+            return {}
 
         if self._agent_vectors is None:
             self._agent_vectors = {
@@ -113,32 +120,48 @@ class AgentRouter:
             }
 
         query_vec = self.embedder.encode(query)
-        scores = {
+        return {
             name: self._cosine_similarity(query_vec, vec)
             for name, vec in self._agent_vectors.items()
         }
-        return max(scores, key=scores.get)
 
-    def select_agent_name(self, query: str) -> str:
+    def score_agents(self, query: str, rrf_k: int = 60, kw_weight: float = 1.0, sem_weight: float = 1.2) -> dict[str, float]:
         text = query.lower()
 
-        scores = {
+        kw_scores = {
             agent_name: sum(1 for kw in keywords if kw in text)
             for agent_name, keywords in self.AGENT_KEYWORDS.items()
         }
-        best_agent = max(scores, key=scores.get)
-        best_score = scores[best_agent]
 
-        # Clear winner with no tie -> return immediately
-        if best_score > 0 and list(scores.values()).count(best_score) == 1:
-            return best_agent
+        sem_scores = self._semantic_scores(query)
+        if not sem_scores:
+            return kw_scores
 
-        # Ambiguous / tied query -> fall back to semantic similarity
-        semantic_choice = self._semantic_score(query)
-        if semantic_choice:
-            return semantic_choice
+        kw_ranked = sorted(
+            [name for name, s in kw_scores.items() if s > 0],
+            key=lambda n: kw_scores[n],
+            reverse=True,
+        )
+        kw_ranks = {name: rank for rank, name in enumerate(kw_ranked, start=1)}
 
-        return self.default_agent
+        sem_ranked = sorted(sem_scores, key=lambda n: sem_scores[n], reverse=True)
+        sem_ranks = {name: rank for rank, name in enumerate(sem_ranked, start=1)}
+
+        fused = {}
+        for name in self.AGENT_KEYWORDS:
+            rrf_kw = (kw_weight / (rrf_k + kw_ranks[name])) if name in kw_ranks else 0.0
+            rrf_sem = (sem_weight / (rrf_k + sem_ranks[name])) if name in sem_ranks else 0.0
+            raw_sem = sem_scores.get(name, 0.0) * 0.001
+            fused[name] = rrf_kw + rrf_sem + raw_sem
+
+        return fused
+
+    def select_agent_name(self, query: str) -> str:
+        fused_scores = self.score_agents(query)
+        best_agent = max(fused_scores, key=fused_scores.get)
+        if fused_scores[best_agent] == 0:
+            return self.default_agent
+        return best_agent
 
     def route(self, query: str):
         agent_name = self.select_agent_name(query)
