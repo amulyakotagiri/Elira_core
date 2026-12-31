@@ -55,7 +55,22 @@ class AgentRouter:
             "frontend", "html", "css", "javascript", "react", "query", "loop",
             "array", "sort", "calculate", "java", "c++", "linux",
         },
+    "planning_agent": {
+        "plan", "planning", "roadmap", "milestone", "milestones", "sprint",
+        "timeline", "schedule", "breakdown", "step by step", "task list",
+        "tasks", "dependency", "dependencies", "critical path", "deliverable",
+        "execution plan", "rollout", "checklist", "deadline",
+    },
+    "research_agent": {
+        "research", "analyze", "analysis", "competitor analysis", "market research",
+        "benchmark", "compare", "comparison", "survey", "findings", "trends",
+        "industry", "sources", "deep dive", "investigate", "validate",
+        "landscape", "study", "report",
+    },
     }
+    
+
+
 
     AGENT_DESCRIPTIONS = {
         "personal_finance_agent": (
@@ -85,6 +100,16 @@ class AgentRouter:
             "Sales coaching, outbound outreach, cold emails and DMs, discovery calls, "
             "convincing a prospect who says the price is too expensive, pitch scripts, "
             "objection handling, deal negotiation, pipeline management, and closing paying clients."
+        ),
+        # In AGENT_DESCRIPTIONS:
+        "planning_agent": (
+            "Execution planning, breaking a big goal into phased roadmaps, sprints, "
+            "milestones, task lists, dependencies, deadlines, schedules, rollout plans, "
+            "and step-by-step checklists."
+        ),
+        "research_agent": (
+            "Market research, competitor analysis, benchmarking, comparing tools or markets, "
+            "industry trends, fact-finding briefs, deep-dive investigations, and validating assumptions."
         ),
         "technical_engineer": (
             "Software engineering, writing programs, algorithms, math calculations, "

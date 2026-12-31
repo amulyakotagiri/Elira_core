@@ -1,4 +1,4 @@
-from kernel.state import KernelState
+﻿from kernel.state import KernelState
 from workspace.workspace_manager import WorkspaceManager
 from services.logger.logger import Logger
 from services.registry.registry import ServiceRegistry
@@ -17,6 +17,10 @@ from agents.finance.corporate_finance_agent import CorporateFinanceAgent
 from agents.business.strategy_agent import StrategyAgent
 from agents.business.marketing_agent import MarketingAgent
 from agents.business.sales_agent import SalesAgent
+from agents.planning.planning_agent import PlanningAgent
+from agents.research.research_agent import ResearchAgent
+from kernel.agent_router import AgentRouter
+from kernel.orchestrator import ChiefOrchestrator
 from providers.groq_provider import GroqProvider
 
 
@@ -53,6 +57,8 @@ class Kernel:
         strategy_agent = StrategyAgent(kernel=self)
         marketing_agent = MarketingAgent(kernel=self)
         sales_agent = SalesAgent(kernel=self)
+        planning_agent = PlanningAgent(kernel=self)
+        research_agent = ResearchAgent(kernel=self)
 
         self.agent_manager.register(technical_engineer)
         self.agent_manager.register(creative_director)
@@ -62,6 +68,8 @@ class Kernel:
         self.agent_manager.register(strategy_agent)
         self.agent_manager.register(marketing_agent)
         self.agent_manager.register(sales_agent)
+        self.agent_manager.register(planning_agent)
+        self.agent_manager.register(research_agent)
 
         self.registry.register(self.agent_manager)
         self.registry.register(self.tool_manager)
@@ -81,6 +89,9 @@ class Kernel:
         self.memory = creative_director.director.memory
         self.registry.register(self.memory)
         self.registry.register(self.model_router)
+
+        self.router = AgentRouter(self.agent_manager, embedder=self.memory.embedder)
+        self.orchestrator = ChiefOrchestrator(self, self.router, max_steps=3)
 
     def start(self):
         if self._state == KernelState.RUNNING:

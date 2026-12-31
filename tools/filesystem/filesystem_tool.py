@@ -1,41 +1,31 @@
+﻿from __future__ import annotations
+
 from pathlib import Path
 
-from sympy import content
-
-from sympy import content
-
+from kernel.security import SecurityGuard
 from tools.base.tool import Tool
 
 
-
-
 class FilesystemTool(Tool):
-    """Provides safe access to the local filesystem."""
+    """Provides sandboxed access to the local filesystem."""
 
-    def __init__(self):
+    def __init__(self, allowed_workspace: str | Path = r"C:\Users\amuly\Downloads\Elira_core"):
         super().__init__(
             name="filesystem",
-            description="Read and write files safely."
+            description="Read and write files safely inside the ELIRA workspace."
         )
+        self.security = SecurityGuard(allowed_workspace=allowed_workspace)
 
-    def read_file(self, path: str):
-        """Read a text file."""
-
-        file = Path(path)
-
+    def read_file(self, path: str) -> str:
+        """Read a text file inside the allowed workspace."""
+        file = self.security.validate_path(path)
         if not file.exists():
-            raise FileNotFoundError(path)
-
+            raise FileNotFoundError(str(file))
         return file.read_text(encoding="utf-8")
-    
-    def write_file(self, path: str, content: str):
-        """Write text to a file."""
 
-        file = Path(path)
-
-        file.write_text(
-            content,
-            encoding="utf-8"
-        )
-
+    def write_file(self, path: str, content: str) -> bool:
+        """Write text to a file inside the allowed workspace."""
+        file = self.security.validate_path(path)
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(content, encoding="utf-8")
         return True
