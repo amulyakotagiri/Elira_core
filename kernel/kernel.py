@@ -1,4 +1,3 @@
-
 from kernel.state import KernelState
 from workspace.workspace_manager import WorkspaceManager
 from services.logger.logger import Logger
@@ -17,7 +16,9 @@ from agents.finance.personal_finance_agent import PersonalFinanceAgent
 from agents.finance.corporate_finance_agent import CorporateFinanceAgent
 from agents.business.strategy_agent import StrategyAgent
 from agents.business.marketing_agent import MarketingAgent
+from agents.business.sales_agent import SalesAgent
 from providers.groq_provider import GroqProvider
+
 
 class Kernel:
     """The central runtime of ELIRA Core."""
@@ -31,38 +32,44 @@ class Kernel:
         self.registry = ServiceRegistry()
 
         self.logger = Logger()
-
         self.event_bus = EventBus()
         self.registry.register(self.logger)
         self.registry.register(self.event_bus)
+
         self.workspace_manager = WorkspaceManager()
         self.tool_manager = ToolManager()
         self.registry.register(self.workspace_manager)
+
         self.shared_memory = SharedMemory()
         self.registry.register(self.shared_memory)
+
         self.agent_manager = AgentManager()
+
         technical_engineer = TechnicalEngineer(kernel=self)
         creative_director = CreativeAgent(kernel=self)
         personal_agent = PersonalAgent(kernel=self)
-        self.agent_manager.register(PersonalFinanceAgent(kernel=self))
-        self.agent_manager.register(CorporateFinanceAgent(kernel=self))
         personal_finance_agent = PersonalFinanceAgent(kernel=self)
         corporate_finance_agent = CorporateFinanceAgent(kernel=self)
         strategy_agent = StrategyAgent(kernel=self)
-        self.agent_manager.register(MarketingAgent(kernel=self))
         marketing_agent = MarketingAgent(kernel=self)
-        self.agent_manager.register(strategy_agent)
-        self.agent_manager.register(personal_agent)
-        self.agent_manager.register(creative_director)
-        
+        sales_agent = SalesAgent(kernel=self)
+
         self.agent_manager.register(technical_engineer)
+        self.agent_manager.register(creative_director)
+        self.agent_manager.register(personal_agent)
+        self.agent_manager.register(personal_finance_agent)
+        self.agent_manager.register(corporate_finance_agent)
+        self.agent_manager.register(strategy_agent)
+        self.agent_manager.register(marketing_agent)
+        self.agent_manager.register(sales_agent)
 
         self.registry.register(self.agent_manager)
         self.registry.register(self.tool_manager)
+
         self.filesystem_tool = FilesystemTool()
         self.tool_manager.register(self.filesystem_tool)
+
         self.model_router = ModelRouter()
-    
         self.model_router.register_chain(
             "coding",
             [
@@ -70,6 +77,7 @@ class Kernel:
                 OllamaProvider(model="mistral"),
             ],
         )
+
         self.memory = creative_director.director.memory
         self.registry.register(self.memory)
         self.registry.register(self.model_router)
@@ -104,7 +112,6 @@ class Kernel:
         self.logger.info("Stopping ELIRA Kernel...")
 
         self.event_bus.stop()
-
         self.logger.stop()
 
         self._state = KernelState.STOPPED
@@ -117,5 +124,5 @@ class Kernel:
             "services": [
                 service.__name__
                 for service in self.registry.list_services()
-        ],
-    }
+            ],
+        }

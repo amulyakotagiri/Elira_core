@@ -27,6 +27,18 @@ class AgentRouter:
             "market entry", "go to market", "gtm", "vision", "okrs", "okr",
             "swot", "pricing strategy",
         },
+        "marketing_agent": {
+            "marketing", "brand", "positioning", "messaging", "copywriting",
+            "content creation", "seo", "social media", "campaigns", "paid ads",
+            "lead generation", "landing pages", "customer acquisition",
+        },
+        "sales_agent": {
+            "sales", "sell", "selling", "outreach", "cold email", "cold dm",
+            "pitch", "objection", "close", "closing", "deal", "pipeline",
+            "prospect", "prospecting", "lead", "leads", "discovery call",
+            "follow up", "negotiation", "pricing call", "crm", "b2b sales",
+            "demo", "conversion", "pilot client",
+        },
         "creative_director": {
             "story", "plot", "character", "scene", "novel", "chapter",
             "dialogue", "worldbuilding", "lore", "poem", "creative",
@@ -62,6 +74,10 @@ class AgentRouter:
             "Marketing strategy, brand positioning, messaging, copywriting, "
             "content creation, SEO, social media, campaigns, paid ads, "
             "lead generation, landing pages, and customer acquisition."
+        ),
+        "sales_agent": (
+            "Sales strategy, lead generation, customer relationship management, "
+            "negotiation, closing deals, and revenue growth."
         ),
         "technical_engineer": (
             "Software engineering, writing programs, algorithms, math calculations, "
