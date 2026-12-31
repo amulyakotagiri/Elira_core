@@ -20,6 +20,13 @@ class AgentRouter:
             "opex", "capex", "cac", "ltv", "break even", "breakeven", "ebitda",
             "financial statement", "financial snapshot", "expenses",
         },
+        "strategy_agent": {
+            "strategy", "strategic", "roadmap", "pivot", "positioning",
+            "competitive", "competitor", "moat", "prioritize", "priority",
+            "business model", "decision", "scale", "scaling", "growth plan",
+            "market entry", "go to market", "gtm", "vision", "okrs", "okr",
+            "swot", "pricing strategy",
+        },
         "creative_director": {
             "story", "plot", "character", "scene", "novel", "chapter",
             "dialogue", "worldbuilding", "lore", "poem", "creative",
@@ -45,6 +52,16 @@ class AgentRouter:
             "Corporate finance, company accounting, income statement, P&L, revenue, "
             "expenses, net profit margin, cash flow, burn rate, runway, unit economics, "
             "invoices, GST, and business financial analysis."
+        ),
+        "strategy_agent": (
+            "Business strategy, competitive positioning, business models, "
+            "prioritization, go-to-market planning, pricing strategy, scaling, "
+            "SWOT analysis, OKRs, and high-level entrepreneurial decisions."
+        ),
+        "marketing_agent": (
+            "Marketing strategy, brand positioning, messaging, copywriting, "
+            "content creation, SEO, social media, campaigns, paid ads, "
+            "lead generation, landing pages, and customer acquisition."
         ),
         "technical_engineer": (
             "Software engineering, writing programs, algorithms, math calculations, "

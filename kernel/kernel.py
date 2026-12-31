@@ -15,6 +15,8 @@ from agents.technical.technical_engineer import TechnicalEngineer
 from agents.creative.creative_agent import CreativeAgent
 from agents.finance.personal_finance_agent import PersonalFinanceAgent
 from agents.finance.corporate_finance_agent import CorporateFinanceAgent
+from agents.business.strategy_agent import StrategyAgent
+from agents.business.marketing_agent import MarketingAgent
 from providers.groq_provider import GroqProvider
 
 class Kernel:
@@ -46,6 +48,10 @@ class Kernel:
         self.agent_manager.register(CorporateFinanceAgent(kernel=self))
         personal_finance_agent = PersonalFinanceAgent(kernel=self)
         corporate_finance_agent = CorporateFinanceAgent(kernel=self)
+        strategy_agent = StrategyAgent(kernel=self)
+        self.agent_manager.register(MarketingAgent(kernel=self))
+        marketing_agent = MarketingAgent(kernel=self)
+        self.agent_manager.register(strategy_agent)
         self.agent_manager.register(personal_agent)
         self.agent_manager.register(creative_director)
         
