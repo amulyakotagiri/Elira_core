@@ -1,4 +1,4 @@
-from ai.providers.provider import AIProvider
+﻿from ai.providers.provider import AIProvider
 
 from ai.providers.openrouter.client import OpenRouterClient
 from ai.providers.openrouter.parser import OpenRouterParser

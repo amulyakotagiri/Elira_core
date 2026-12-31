@@ -1,4 +1,4 @@
-from chapter.chapter_manager import ChapterManager
+﻿from chapter.chapter_manager import ChapterManager
 
 from ai.manager.ai_manager import AIManager
 from ai.models.registry import ModelRegistry

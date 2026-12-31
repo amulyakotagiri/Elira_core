@@ -1,4 +1,4 @@
-from review.review_manager import ReviewManager
+﻿from review.review_manager import ReviewManager
 
 
 print()
@@ -75,11 +75,11 @@ if choice == "1":
 
     print()
     print(
-        "✓ Original manuscript kept."
+        "âœ“ Original manuscript kept."
     )
 
     print(
-        "✓ No manuscript changes were made."
+        "âœ“ No manuscript changes were made."
     )
 
 
@@ -91,7 +91,7 @@ elif choice == "2":
 
     print()
     print(
-        "✓ AI revision selected."
+        "âœ“ AI revision selected."
     )
 
     print(
@@ -107,11 +107,11 @@ elif choice == "3":
 
     print()
     print(
-        "✓ AI revision rejected."
+        "âœ“ AI revision rejected."
     )
 
     print(
-        "✓ Original manuscript remains unchanged."
+        "âœ“ Original manuscript remains unchanged."
     )
 
 
@@ -129,7 +129,7 @@ elif choice == "4":
 
         print()
         print(
-            "✗ Revised manuscript not found."
+            "âœ— Revised manuscript not found."
         )
 
     else:
@@ -141,7 +141,7 @@ elif choice == "4":
 
         print()
         print(
-            "✓ Revision saved as a new draft."
+            "âœ“ Revision saved as a new draft."
         )
 
         print(
@@ -154,7 +154,7 @@ else:
 
     print()
     print(
-        "✗ Invalid choice."
+        "âœ— Invalid choice."
     )
 
 

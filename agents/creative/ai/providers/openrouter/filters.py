@@ -1,4 +1,4 @@
-class OpenRouterFilters:
+﻿class OpenRouterFilters:
     """
     Filters OpenRouter models.
     """

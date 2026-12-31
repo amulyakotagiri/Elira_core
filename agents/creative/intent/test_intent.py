@@ -1,4 +1,4 @@
-from intent.intent_detector import IntentDetector
+﻿from intent.intent_detector import IntentDetector
 
 detector = IntentDetector()
 

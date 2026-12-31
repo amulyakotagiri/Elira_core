@@ -1,4 +1,4 @@
-from documentation.documentation_engine import DocumentationEngine
+﻿from documentation.documentation_engine import DocumentationEngine
 
 
 class DocumentationStage:
@@ -32,6 +32,6 @@ class DocumentationStage:
 
         pipeline_context.documentation = self.docs.get_notes()
 
-        print("✓ Documentation updated.")
+        print("âœ“ Documentation updated.")
 
         return pipeline_context

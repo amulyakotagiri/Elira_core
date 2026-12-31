@@ -1,4 +1,4 @@
-from pathlib import Path
+﻿from pathlib import Path
 
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH

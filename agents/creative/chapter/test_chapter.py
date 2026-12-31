@@ -1,4 +1,4 @@
-from chapter.chapter_manager import ChapterManager
+﻿from chapter.chapter_manager import ChapterManager
 
 manager = ChapterManager()
 

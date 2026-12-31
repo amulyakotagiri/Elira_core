@@ -1,4 +1,4 @@
-import json
+﻿import json
 import os
 
 from schemas.chapter import Chapter
@@ -107,7 +107,7 @@ class ChapterManager:
             if not isinstance(data, dict):
 
                 print(
-                    "⚠ Invalid chapter storage format."
+                    "âš  Invalid chapter storage format."
                 )
 
                 return
@@ -176,7 +176,7 @@ class ChapterManager:
         ) as error:
 
             print(
-                f"⚠ Could not load chapters: {error}"
+                f"âš  Could not load chapters: {error}"
             )
 
     # ==================================================
@@ -266,7 +266,7 @@ class ChapterManager:
         self._save()
 
         print(
-            f"✓ Chapter {number} draft cleared."
+            f"âœ“ Chapter {number} draft cleared."
         )
 
         return chapter
@@ -303,7 +303,7 @@ class ChapterManager:
         if not draft:
 
             print(
-                "⚠ Empty draft. Nothing saved."
+                "âš  Empty draft. Nothing saved."
             )
 
             return chapter
@@ -329,7 +329,7 @@ class ChapterManager:
             if new_content == existing:
 
                 print(
-                    "⚠ Duplicate content detected. "
+                    "âš  Duplicate content detected. "
                     "Chapter was not changed."
                 )
 
@@ -338,7 +338,7 @@ class ChapterManager:
             if new_content in existing:
 
                 print(
-                    "⚠ Generated content already exists. "
+                    "âš  Generated content already exists. "
                     "Chapter was not changed."
                 )
 

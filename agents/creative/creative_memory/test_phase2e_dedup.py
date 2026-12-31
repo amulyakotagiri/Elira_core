@@ -1,5 +1,5 @@
-from memory.memory import Memory
-from memory.governance import MemoryGovernance
+﻿from creative_memory.memory import Memory
+from creative_memory.governance import MemoryGovernance
 
 
 def main():

@@ -1,4 +1,4 @@
-from pathlib import Path
+﻿from pathlib import Path
 from chapter.chapter_manager import ChapterManager
 from writing.paragraph_ai_editor import ParagraphAIEditor
 

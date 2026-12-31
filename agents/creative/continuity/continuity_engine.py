@@ -1,4 +1,4 @@
-from character.character_manager import CharacterManager
+﻿from character.character_manager import CharacterManager
 from world.world_builder import WorldBuilder
 from timeline.timeline_manager import TimelineManager
 
@@ -21,16 +21,16 @@ class ContinuityEngine:
     def check_character(self, name):
 
         if self.character_manager.get_character(name):
-            return f"✓ Character '{name}' exists."
+            return f"âœ“ Character '{name}' exists."
 
-        return f"✗ Character '{name}' not found."
+        return f"âœ— Character '{name}' not found."
 
     def check_world(self, world_name):
 
         if self.world_builder.get_world(world_name):
-            return f"✓ World '{world_name}' exists."
+            return f"âœ“ World '{world_name}' exists."
 
-        return f"✗ World '{world_name}' not found."
+        return f"âœ— World '{world_name}' not found."
 
     def check_timeline(self):
 

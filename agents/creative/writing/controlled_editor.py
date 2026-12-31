@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+﻿from dataclasses import dataclass
 
 from ai.manager.ai_manager import AIManager
 from ai.capabilities.capability import Capability

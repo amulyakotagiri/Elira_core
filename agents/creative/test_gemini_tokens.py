@@ -1,4 +1,4 @@
-from ai.providers.gemini.client import GeminiClient
+﻿from ai.providers.gemini.client import GeminiClient
 
 
 class MockUsage:

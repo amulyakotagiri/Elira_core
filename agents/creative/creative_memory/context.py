@@ -1,4 +1,4 @@
-﻿from memory.memory_manager import MemoryManager
+﻿from creative_memory.memory_manager import MemoryManager
 
 
 class MemoryContext:

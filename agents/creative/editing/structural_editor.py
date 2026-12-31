@@ -1,4 +1,4 @@
-class StructuralEditor:
+﻿class StructuralEditor:
     """
     Reviews story structure.
     """

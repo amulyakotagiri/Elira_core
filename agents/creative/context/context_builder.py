@@ -1,4 +1,4 @@
-from context.project_context import ProjectContext
+﻿from context.project_context import ProjectContext
 import re
 
 
@@ -151,7 +151,7 @@ class ContextBuilder:
         except Exception as error:
 
             print(
-                f"⚠ Previous chapter memory lookup failed: {error}"
+                f"âš  Previous chapter memory lookup failed: {error}"
             )
 
             return None
@@ -222,7 +222,7 @@ class ContextBuilder:
         except Exception as error:
 
             print(
-                f"⚠ Chapter graph lookup failed: {error}"
+                f"âš  Chapter graph lookup failed: {error}"
             )
 
             # -------------------------------------------------
@@ -299,7 +299,7 @@ class ContextBuilder:
                     )
 
                 unresolved.append(
-                    " — ".join(parts)
+                    " â€” ".join(parts)
                 )
 
             return unresolved
@@ -307,7 +307,7 @@ class ContextBuilder:
         except Exception as error:
 
             print(
-                f"⚠ Story thread context lookup failed: {error}"
+                f"âš  Story thread context lookup failed: {error}"
             )
 
             return []
@@ -344,7 +344,7 @@ class ContextBuilder:
             }
 
         except Exception as error:
-            print(f"⚠ Project Bible context lookup failed: {error}")
+            print(f"âš  Project Bible context lookup failed: {error}")
             return {}
 
     # =========================================================
@@ -485,7 +485,7 @@ class ContextBuilder:
                 )
 
             print(
-                f"✓ Previous chapter loaded: "
+                f"âœ“ Previous chapter loaded: "
                 f"{previous_memory.title}"
             )
 

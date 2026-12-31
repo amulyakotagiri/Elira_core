@@ -5,3 +5,4 @@ pgvector
 python-dotenv
 python-docx
 reportlab
+google-genai

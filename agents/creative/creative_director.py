@@ -1,4 +1,4 @@
-from creative_state import CreativeState
+﻿from creative_state import CreativeState
 from creative_manager import CreativeManager
 
 from continuity.continuity_engine import ContinuityEngine
@@ -11,7 +11,7 @@ from editing.developmental_editor import DevelopmentalEditor
 from editing.line_editor import LineEditor
 from editing.proofreader import Proofreader
 
-from memory.memory_manager import MemoryManager
+from creative_memory.memory_manager import MemoryManager
 from context.context_builder import ContextBuilder
 
 from chapter.chapter_manager import ChapterManager
@@ -328,7 +328,7 @@ class CreativeDirector:
             return result.response.content
 
         print(
-            "\n⚠ Creative Director pipeline did not produce "
+            "\nâš  Creative Director pipeline did not produce "
             "a successful AI response."
         )
 

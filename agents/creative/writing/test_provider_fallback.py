@@ -1,4 +1,4 @@
-from ai.models.registry import ModelRegistry
+﻿from ai.models.registry import ModelRegistry
 from ai.providers.registry import ProviderRegistry
 
 from ai.providers.groq.register import GroqRegistrar

@@ -1,4 +1,4 @@
-class LineEditor:
+﻿class LineEditor:
     """
     Improves readability.
     """

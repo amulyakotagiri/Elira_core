@@ -1,17 +1,17 @@
-﻿from memory.short_term_memory import ShortTermMemory
-from memory.long_term_memory import LongTermMemory
+﻿from creative_memory.short_term_memory import ShortTermMemory
+from creative_memory.long_term_memory import LongTermMemory
 
-from memory.retrieval import MemoryRetriever
-from memory.ranking import MemoryRanker
+from creative_memory.retrieval import MemoryRetriever
+from creative_memory.ranking import MemoryRanker
 
-from memory.embeddings import MemoryEmbedder
-from memory.postgres.postgres_memory import PostgresMemory
-from memory.postgres.postgres_vector import PostgresVectorStore
-from memory.postgres.postgres_graph import PostgresGraphStore
-from memory.cache import MemoryCache
-from memory.working_memory import WorkingMemory
+from creative_memory.embeddings import MemoryEmbedder
+from creative_memory.postgres.postgres_memory import PostgresMemory
+from creative_memory.postgres.postgres_vector import PostgresVectorStore
+from creative_memory.postgres.postgres_graph import PostgresGraphStore
+from creative_memory.cache import MemoryCache
+from creative_memory.working_memory import WorkingMemory
 
-from memory.governance import MemoryGovernance
+from creative_memory.governance import MemoryGovernance
 
 
 class MemoryManager:
@@ -1520,7 +1520,7 @@ class MemoryManager:
         Governance scope is still enforced.
         """
 
-        from memory.scope import can_access
+        from creative_memory.scope import can_access
 
         target = None
         memory_id = None
@@ -2196,7 +2196,7 @@ class MemoryManager:
         # CREATE
         # -----------------------------------------------------
 
-        from memory.memory import Memory
+        from creative_memory.memory import Memory
 
         memory = Memory(
 

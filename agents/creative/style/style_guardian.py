@@ -1,4 +1,4 @@
-class StyleGuardian:
+﻿class StyleGuardian:
     """
     Learns and protects the creator's writing style.
     """

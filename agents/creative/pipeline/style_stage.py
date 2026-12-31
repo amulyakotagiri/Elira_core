@@ -1,4 +1,4 @@
-class StyleStage:
+﻿class StyleStage:
     """
     Checks the generated content against
     the project's configured writing style.
@@ -21,6 +21,6 @@ class StyleStage:
 
         pipeline_context.style_report = result
 
-        print("✓ Style checked.")
+        print("âœ“ Style checked.")
 
         return pipeline_context

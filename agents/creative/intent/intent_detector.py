@@ -1,4 +1,4 @@
-class IntentDetector:
+﻿class IntentDetector:
     """
     Detects what the user wants the Creative Director to do.
     """

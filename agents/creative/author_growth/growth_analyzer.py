@@ -1,4 +1,4 @@
-from collections import Counter
+﻿from collections import Counter
 from typing import Iterable, Optional
 
 from author_growth.growth_profile import GrowthProfile
@@ -348,7 +348,7 @@ class GrowthAnalyzer:
             self.profile.add_exercise(
                 "Create 10 original metaphors for fear, "
                 "grief, hope, or anger using physical "
-                "objects instead of common clichés."
+                "objects instead of common clichÃ©s."
             )
 
         # -----------------------------------------------------

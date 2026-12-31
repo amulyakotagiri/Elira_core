@@ -1,4 +1,4 @@
-from ai.providers.openrouter.config import load_config
+﻿from ai.providers.openrouter.config import load_config
 
 
 config = load_config()

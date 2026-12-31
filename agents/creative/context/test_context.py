@@ -1,4 +1,4 @@
-from context.context_builder import ContextBuilder
+﻿from context.context_builder import ContextBuilder
 
 from creative_manager import CreativeManager
 
@@ -14,9 +14,9 @@ from documentation.documentation_engine import DocumentationEngine
 
 from chapter.chapter_manager import ChapterManager
 
-from memory.memory import Memory
+from creative_memory.memory import Memory
 
-from memory.memory_manager import MemoryManager
+from creative_memory.memory_manager import MemoryManager
 
 
 # --------------------------------

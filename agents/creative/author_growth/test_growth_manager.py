@@ -1,4 +1,4 @@
-﻿from memory.memory_manager import MemoryManager
+﻿from creative_memory.memory_manager import MemoryManager
 from author_growth.growth_manager import GrowthManager
 from writing.writing_critic import WritingCritique
 

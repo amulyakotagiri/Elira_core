@@ -1,9 +1,9 @@
-from datetime import datetime
+﻿from datetime import datetime
 from typing import Optional
 import math
 
-from memory.memory import Memory
-from memory.scope import MemoryScope, can_access
+from creative_memory.memory import Memory
+from creative_memory.scope import MemoryScope, can_access
 
 
 class MemoryGovernance:

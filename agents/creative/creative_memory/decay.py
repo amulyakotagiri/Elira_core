@@ -1,5 +1,5 @@
-from datetime import datetime
-from memory.memory import Memory
+﻿from datetime import datetime
+from creative_memory.memory import Memory
 
 
 class MemoryDecay:

@@ -1,4 +1,4 @@
-from ai.manager.health_monitor import ModelHealth
+﻿from ai.manager.health_monitor import ModelHealth
 
 
 health = ModelHealth(

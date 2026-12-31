@@ -1,4 +1,4 @@
-from manuscript.manuscript import Manuscript
+﻿from manuscript.manuscript import Manuscript
 from manuscript.exporter import ManuscriptExporter
 
 
@@ -47,7 +47,7 @@ class ChapterSaveStage:
         if response is None:
 
             print(
-                "⚠ No AI response. "
+                "âš  No AI response. "
                 "Chapter was not saved."
             )
 
@@ -56,7 +56,7 @@ class ChapterSaveStage:
         if not response.success:
 
             print(
-                "⚠ AI generation failed. "
+                "âš  AI generation failed. "
                 "Chapter was not saved."
             )
 
@@ -72,7 +72,7 @@ class ChapterSaveStage:
         if not content or not content.strip():
 
             print(
-                "⚠ AI returned empty content. "
+                "âš  AI returned empty content. "
                 "Chapter was not saved."
             )
 
@@ -89,7 +89,7 @@ class ChapterSaveStage:
         if not chapter_number:
 
             print(
-                "⚠ No chapter number found. "
+                "âš  No chapter number found. "
                 "Chapter was not saved."
             )
 
@@ -110,7 +110,7 @@ class ChapterSaveStage:
             )
 
             print(
-                f"✓ Creating Chapter {chapter_number}."
+                f"âœ“ Creating Chapter {chapter_number}."
             )
 
             chapter = self.chapter_manager.create_chapter(
@@ -139,15 +139,15 @@ class ChapterSaveStage:
         )
 
         print(
-            f"✓ Chapter {chapter_number} saved."
+            f"âœ“ Chapter {chapter_number} saved."
         )
 
         print(
-            f"✓ Word count: {chapter.word_count}"
+            f"âœ“ Word count: {chapter.word_count}"
         )
 
         print(
-            f"✓ Chapter {chapter_number} "
+            f"âœ“ Chapter {chapter_number} "
             f"stored in memory."
         )
 
@@ -158,7 +158,7 @@ class ChapterSaveStage:
         if self.manuscript is None:
 
             print(
-                "⚠ Manuscript not configured."
+                "âš  Manuscript not configured."
             )
 
             return pipeline_context
@@ -224,7 +224,7 @@ class ChapterSaveStage:
 
             print()
             print(
-                "✓ MANUSCRIPT EXPORTED"
+                "âœ“ MANUSCRIPT EXPORTED"
             )
 
             print(
@@ -246,7 +246,7 @@ class ChapterSaveStage:
         except Exception as error:
 
             print(
-                "⚠ Manuscript export failed:"
+                "âš  Manuscript export failed:"
             )
 
             print(

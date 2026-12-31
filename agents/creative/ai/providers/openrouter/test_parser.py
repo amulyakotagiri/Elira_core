@@ -1,4 +1,4 @@
-from ai.providers.openrouter.parser import OpenRouterParser
+﻿from ai.providers.openrouter.parser import OpenRouterParser
 
 
 sample = {

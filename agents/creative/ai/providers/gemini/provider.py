@@ -1,4 +1,4 @@
-from ai.providers.provider import AIProvider
+﻿from ai.providers.provider import AIProvider
 
 from ai.providers.gemini.client import GeminiClient
 

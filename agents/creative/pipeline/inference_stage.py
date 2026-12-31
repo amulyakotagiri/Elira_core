@@ -1,4 +1,4 @@
-from ai.manager.request import AIRequest
+﻿from ai.manager.request import AIRequest
 from ai.capabilities.capability import Capability
 
 
@@ -17,7 +17,7 @@ class InferenceStage:
             user_prompt=pipeline_context.prompt,
             capability=Capability.STORY_CONTINUATION,
             temperature=0.7,
-            max_tokens=2048
+            max_tokens=1536
         )
 
         response = self.ai_manager.generate(request)
@@ -25,9 +25,9 @@ class InferenceStage:
         pipeline_context.response = response
 
         if response.success:
-            print("✓ AI inference completed.")
+            print("âœ“ AI inference completed.")
         else:
-            print("⚠ AI inference failed.")
+            print("âš  AI inference failed.")
             print("Reason:", response.error)
 
         return pipeline_context

@@ -1,11 +1,11 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 from typing import Optional
 
 import psycopg
 from psycopg.types.json import Jsonb
 
-from memory.memory import Memory
+from creative_memory.memory import Memory
 
 
 class PostgresMemory:
@@ -160,7 +160,7 @@ class PostgresMemory:
         """
         Update an existing memory.
 
-        The PostgreSQL memory ID is taken from memory.memory_id.
+        The PostgreSQL memory ID is taken from creative_memory.memory_id.
         """
 
         memory_id = getattr(memory, "memory_id", None)

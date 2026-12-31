@@ -1,4 +1,4 @@
-from ai.providers.openrouter.discovery import OpenRouterDiscovery
+﻿from ai.providers.openrouter.discovery import OpenRouterDiscovery
 
 
 discovery = OpenRouterDiscovery()

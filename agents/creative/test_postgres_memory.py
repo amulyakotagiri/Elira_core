@@ -1,5 +1,5 @@
-from memory.memory import Memory
-from memory.postgres.postgres_memory import PostgresMemory
+﻿from creative_memory.memory import Memory
+from creative_memory.postgres.postgres_memory import PostgresMemory
 
 store = PostgresMemory()
 

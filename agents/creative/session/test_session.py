@@ -1,4 +1,4 @@
-from session.session_manager import SessionManager
+﻿from session.session_manager import SessionManager
 
 
 manager = SessionManager()

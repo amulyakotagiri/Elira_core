@@ -1,4 +1,4 @@
-from schemas.project import Project
+﻿from schemas.project import Project
 
 from session.session import Session
 

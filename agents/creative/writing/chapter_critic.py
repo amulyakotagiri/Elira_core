@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field
+﻿from dataclasses import dataclass, field
 from typing import List
 
 from ai.manager.request import AIRequest
@@ -158,7 +158,7 @@ Pay particular attention to:
 1. Repetition
 2. Run-on sentences
 3. Filter words
-4. Clichés
+4. ClichÃ©s
 5. Weak verbs
 6. Telling instead of showing
 7. Character agency

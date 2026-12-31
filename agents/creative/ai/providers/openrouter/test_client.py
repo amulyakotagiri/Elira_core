@@ -1,4 +1,4 @@
-from ai.providers.openrouter.client import OpenRouterClient
+﻿from ai.providers.openrouter.client import OpenRouterClient
 
 
 client = OpenRouterClient()

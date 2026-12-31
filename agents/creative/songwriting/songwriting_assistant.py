@@ -1,4 +1,4 @@
-from ai.manager.request import AIRequest
+﻿from ai.manager.request import AIRequest
 from ai.capabilities.capability import Capability
 
 
@@ -85,7 +85,7 @@ Requirements:
 - Make the chorus memorable.
 - Give the song a clear emotional progression.
 - Keep the lyrics connected to the central concept.
-- Avoid generic AI songwriting clichés.
+- Avoid generic AI songwriting clichÃ©s.
 - Use concrete imagery where appropriate.
 - Do not explain your creative decisions.
 - Return only the lyrics.
@@ -562,7 +562,7 @@ Evaluate whether the lyrics communicate a clear
 idea, narrative, or emotional journey.
 
 ORIGINALITY:
-Identify clichés, generic phrases, or predictable
+Identify clichÃ©s, generic phrases, or predictable
 songwriting choices.
 
 ACTIONABLE SUGGESTIONS:
@@ -640,7 +640,7 @@ IMPORTANT:
 
 - Create original lyrics.
 - Do not imitate a living songwriter's exact style.
-- Avoid generic AI songwriting clichés.
+- Avoid generic AI songwriting clichÃ©s.
 - Prefer specific imagery over vague descriptions.
 - Preserve the author's requested meaning.
 - Do not explain creative decisions unless requested.

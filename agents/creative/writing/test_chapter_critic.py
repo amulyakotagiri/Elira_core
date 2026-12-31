@@ -19,7 +19,7 @@ from ai.providers.huggingface.register import HuggingFaceRegistrar
 from writing.writing_critic import WritingCritic
 from writing.critique_exporter import CritiqueExporter
 
-from memory.memory_manager import MemoryManager
+from creative_memory.memory_manager import MemoryManager
 from author_growth.growth_manager import GrowthManager
 
 

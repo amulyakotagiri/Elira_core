@@ -1,4 +1,4 @@
-class DocumentationEngine:
+﻿class DocumentationEngine:
     """
     Stores project documentation and notes.
     """

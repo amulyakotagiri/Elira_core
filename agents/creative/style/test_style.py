@@ -1,4 +1,4 @@
-from style.style_guardian import StyleGuardian
+﻿from style.style_guardian import StyleGuardian
 
 guardian = StyleGuardian()
 

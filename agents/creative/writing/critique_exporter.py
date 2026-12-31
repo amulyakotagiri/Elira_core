@@ -1,4 +1,4 @@
-from pathlib import Path
+﻿from pathlib import Path
 
 from writing.writing_critic import WritingCritique
 
@@ -78,7 +78,7 @@ class CritiqueExporter:
             for item in critique.suggestions
         )
 
-        return f"""# ELIRA — Chapter Critique
+        return f"""# ELIRA â€” Chapter Critique
 
 ## Chapter Information
 

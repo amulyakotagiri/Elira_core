@@ -1,4 +1,4 @@
-from writing.writing_assistant import WritingAssistant
+﻿from writing.writing_assistant import WritingAssistant
 
 assistant = WritingAssistant()
 

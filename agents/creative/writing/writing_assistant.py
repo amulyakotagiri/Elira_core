@@ -1,4 +1,4 @@
-class WritingAssistant:
+﻿class WritingAssistant:
     """
     Assists with writing creative content.
     """

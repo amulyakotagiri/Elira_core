@@ -1,4 +1,4 @@
-from ai.providers.registry import ProviderRegistry
+﻿from ai.providers.registry import ProviderRegistry
 from ai.providers.mock_provider import MockProvider
 
 registry = ProviderRegistry()

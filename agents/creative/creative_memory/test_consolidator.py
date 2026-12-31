@@ -1,6 +1,6 @@
-from memory.memory import Memory
-from memory.memory_manager import MemoryManager
-from memory.consolidator import MemoryConsolidator
+﻿from creative_memory.memory import Memory
+from creative_memory.memory_manager import MemoryManager
+from creative_memory.consolidator import MemoryConsolidator
 
 
 def main():

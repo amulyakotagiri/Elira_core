@@ -1,7 +1,7 @@
-from datetime import datetime, timedelta
+﻿from datetime import datetime, timedelta
 
-from memory.memory import Memory
-from memory.decay import MemoryDecay
+from creative_memory.memory import Memory
+from creative_memory.decay import MemoryDecay
 
 
 def main():

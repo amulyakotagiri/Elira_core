@@ -1,4 +1,4 @@
-from typing import Dict, List, Optional
+﻿from typing import Dict, List, Optional
 
 from ai.capabilities.capability import Capability
 from ai.models.model import AIModel

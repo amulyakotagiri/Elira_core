@@ -9,8 +9,14 @@ from tools.base.tool_manager import ToolManager
 from tools.filesystem.filesystem_tool import FilesystemTool
 from providers.model_router import ModelRouter
 from providers.ollama import OllamaProvider
+from memory.shared_memory import SharedMemory
+from agents.personal.personal_agent import PersonalAgent
 from agents.technical.technical_engineer import TechnicalEngineer
 from agents.creative.creative_agent import CreativeAgent
+from agents.finance.personal_finance_agent import PersonalFinanceAgent
+from agents.finance.corporate_finance_agent import CorporateFinanceAgent
+from providers.groq_provider import GroqProvider
+
 class Kernel:
     """The central runtime of ELIRA Core."""
 
@@ -30,11 +36,19 @@ class Kernel:
         self.workspace_manager = WorkspaceManager()
         self.tool_manager = ToolManager()
         self.registry.register(self.workspace_manager)
+        self.shared_memory = SharedMemory()
+        self.registry.register(self.shared_memory)
         self.agent_manager = AgentManager()
         technical_engineer = TechnicalEngineer(kernel=self)
         creative_director = CreativeAgent(kernel=self)
+        personal_agent = PersonalAgent(kernel=self)
+        self.agent_manager.register(PersonalFinanceAgent(kernel=self))
+        self.agent_manager.register(CorporateFinanceAgent(kernel=self))
+        personal_finance_agent = PersonalFinanceAgent(kernel=self)
+        corporate_finance_agent = CorporateFinanceAgent(kernel=self)
+        self.agent_manager.register(personal_agent)
         self.agent_manager.register(creative_director)
-
+        
         self.agent_manager.register(technical_engineer)
 
         self.registry.register(self.agent_manager)
@@ -42,12 +56,16 @@ class Kernel:
         self.filesystem_tool = FilesystemTool()
         self.tool_manager.register(self.filesystem_tool)
         self.model_router = ModelRouter()
-
-        self.model_router.register(
-        "coding",
-        OllamaProvider(model="mistral")
+    
+        self.model_router.register_chain(
+            "coding",
+            [
+                GroqProvider(model="openai/gpt-oss-120b"),
+                OllamaProvider(model="mistral"),
+            ],
         )
-
+        self.memory = creative_director.director.memory
+        self.registry.register(self.memory)
         self.registry.register(self.model_router)
 
     def start(self):

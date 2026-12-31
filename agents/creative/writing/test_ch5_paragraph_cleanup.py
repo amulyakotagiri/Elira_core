@@ -1,4 +1,4 @@
-from chapter.chapter_manager import ChapterManager
+﻿from chapter.chapter_manager import ChapterManager
 from writing.paragraph_ai_editor import ParagraphAIEditor
 
 

@@ -1,4 +1,4 @@
-from ai.capabilities.capability import Capability
+﻿from ai.capabilities.capability import Capability
 from ai.manager.cache import ResponseCache
 from ai.manager.request import AIRequest
 from ai.response import AIResponse

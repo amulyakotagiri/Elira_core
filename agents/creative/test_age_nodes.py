@@ -1,4 +1,4 @@
-﻿from memory.postgres.postgres_graph import PostgresGraphStore
+﻿from creative_memory.postgres.postgres_graph import PostgresGraphStore
 
 g = PostgresGraphStore()
 

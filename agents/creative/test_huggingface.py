@@ -1,4 +1,4 @@
-from ai.providers.huggingface.config import load_config
+﻿from ai.providers.huggingface.config import load_config
 from ai.providers.huggingface.client import HuggingFaceClient
 
 

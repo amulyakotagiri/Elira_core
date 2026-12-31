@@ -4,22 +4,48 @@
 class AgentRouter:
     """Hybrid router: combines unambiguous keyword scoring with semantic similarity."""
 
-    CREATIVE_KEYWORDS = {
-        "story", "plot", "character", "scene", "novel", "chapter",
-        "dialogue", "worldbuilding", "lore", "poem", "creative",
-        "narrative", "essay", "blog", "outline", "backstory",
-        "fiction", "fantasy", "sci-fi", "screenplay",
-    }
-
-    TECHNICAL_KEYWORDS = {
-        "python", "program", "code", "function", "bug", "error", "debug",
-        "sql", "database", "postgres", "api", "algorithm", "prime", "sum",
-        "class", "docker", "git", "install", "server", "backend", "script",
-        "frontend", "html", "css", "javascript", "react", "query", "loop",
-        "array", "sort", "calculate", "java", "c++", "linux",
+    AGENT_KEYWORDS = {
+        "personal_finance_agent": {
+            "save", "saving", "savings", "budget", "emergency fund", "sip",
+            "mutual fund", "personal finance", "salary", "debt", "credit card",
+            "loan", "emi", "insurance", "compound", "investing", "investment",
+            "rupees", "inr", "expense tracker", "retirement", "ppf", "elss",
+            "income tax", "freelancer finance",
+        },
+        "corporate_finance_agent": {
+            "profit", "margin", "net profit", "gross margin", "revenue", "p&l",
+            "income statement", "balance sheet", "cash flow", "burn rate",
+            "runway", "unit economics", "accounting", "ledger", "invoice",
+            "gst", "company finance", "corporate finance", "operating expense",
+            "opex", "capex", "cac", "ltv", "break even", "breakeven", "ebitda",
+            "financial statement", "financial snapshot", "expenses",
+        },
+        "creative_director": {
+            "story", "plot", "character", "scene", "novel", "chapter",
+            "dialogue", "worldbuilding", "lore", "poem", "creative",
+            "narrative", "essay", "blog", "outline", "backstory",
+            "fiction", "fantasy", "sci-fi", "screenplay",
+        },
+        "technical_engineer": {
+            "python", "program", "code", "function", "bug", "error", "debug",
+            "sql", "database", "postgres", "api", "algorithm", "prime", "sum",
+            "class", "docker", "git", "install", "server", "backend", "script",
+            "frontend", "html", "css", "javascript", "react", "query", "loop",
+            "array", "sort", "calculate", "java", "c++", "linux",
+        },
     }
 
     AGENT_DESCRIPTIONS = {
+        "personal_finance_agent": (
+            "Personal finance coaching, saving money, monthly budgets, emergency funds, "
+            "SIP, mutual funds, debt management, loans, EMIs, personal investing, "
+            "compounding, and individual taxes in India."
+        ),
+        "corporate_finance_agent": (
+            "Corporate finance, company accounting, income statement, P&L, revenue, "
+            "expenses, net profit margin, cash flow, burn rate, runway, unit economics, "
+            "invoices, GST, and business financial analysis."
+        ),
         "technical_engineer": (
             "Software engineering, writing programs, algorithms, math calculations, "
             "debugging code, Python, SQL, databases, PostgreSQL, Docker, APIs, "
@@ -63,13 +89,16 @@ class AgentRouter:
     def select_agent_name(self, query: str) -> str:
         text = query.lower()
 
-        creative_score = sum(1 for kw in self.CREATIVE_KEYWORDS if kw in text)
-        technical_score = sum(1 for kw in self.TECHNICAL_KEYWORDS if kw in text)
+        scores = {
+            agent_name: sum(1 for kw in keywords if kw in text)
+            for agent_name, keywords in self.AGENT_KEYWORDS.items()
+        }
+        best_agent = max(scores, key=scores.get)
+        best_score = scores[best_agent]
 
-        if creative_score > technical_score:
-            return "creative_director"
-        if technical_score > creative_score:
-            return "technical_engineer"
+        # Clear winner with no tie -> return immediately
+        if best_score > 0 and list(scores.values()).count(best_score) == 1:
+            return best_agent
 
         # Ambiguous / tied query -> fall back to semantic similarity
         semantic_choice = self._semantic_score(query)

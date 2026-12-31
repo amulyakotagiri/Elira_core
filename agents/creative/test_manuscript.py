@@ -1,4 +1,4 @@
-from manuscript.manuscript import Manuscript
+﻿from manuscript.manuscript import Manuscript
 from manuscript.exporter import ManuscriptExporter
 
 

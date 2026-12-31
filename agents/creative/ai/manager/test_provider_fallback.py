@@ -1,4 +1,4 @@
-from ai.capabilities.capability import Capability
+﻿from ai.capabilities.capability import Capability
 
 from ai.manager.ai_manager import AIManager
 from ai.manager.request import AIRequest

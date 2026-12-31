@@ -1,4 +1,4 @@
-from continuity.continuity_engine import ContinuityEngine
+﻿from continuity.continuity_engine import ContinuityEngine
 
 
 class ContinuityStage:
@@ -16,6 +16,6 @@ class ContinuityStage:
 
         pipeline_context.continuity_report = report
 
-        print("✓ Continuity checked.")
+        print("âœ“ Continuity checked.")
 
         return pipeline_context

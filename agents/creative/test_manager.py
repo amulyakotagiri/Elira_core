@@ -1,4 +1,4 @@
-from creative_manager import CreativeManager
+﻿from creative_manager import CreativeManager
 
 
 manager = CreativeManager()

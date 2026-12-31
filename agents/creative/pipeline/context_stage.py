@@ -1,4 +1,4 @@
-class ContextStage:
+﻿class ContextStage:
 
     def __init__(self, builder):
         self.builder = builder
@@ -12,6 +12,6 @@ class ContextStage:
             )
         )
 
-        print("✓ Project context built.")
+        print("âœ“ Project context built.")
 
         return pipeline_context

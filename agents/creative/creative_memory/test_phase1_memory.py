@@ -1,6 +1,6 @@
-﻿from memory.cache import MemoryCache
-from memory.working_memory import WorkingMemory
-from memory.scope import MemoryScope, can_access
+﻿from creative_memory.cache import MemoryCache
+from creative_memory.working_memory import WorkingMemory
+from creative_memory.scope import MemoryScope, can_access
 
 
 print("=" * 60)

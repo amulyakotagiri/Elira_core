@@ -1,4 +1,4 @@
-from typing import Optional
+﻿from typing import Optional
 
 from ai.capabilities.capability import Capability
 from ai.models.model import AIModel

@@ -1,4 +1,4 @@
-from ai.manager.request import AIRequest
+﻿from ai.manager.request import AIRequest
 from ai.capabilities.capability import Capability
 
 
@@ -88,7 +88,7 @@ Fix:
 - weak wording
 - unnecessary filter words
 - repetitive sentence structures
-- unnecessary clichés
+- unnecessary clichÃ©s
 - awkward sentences
 - poor sentence rhythm
 - unnecessary repetition
@@ -388,7 +388,7 @@ REVISION RULES:
 
 16. Remove repetitive emotional beats.
 
-17. Replace generic clichés when appropriate.
+17. Replace generic clichÃ©s when appropriate.
 
 18. Improve character agency without changing
     the story.

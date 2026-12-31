@@ -1,4 +1,4 @@
-from pipeline.executor import PipelineExecutor
+﻿from pipeline.executor import PipelineExecutor
 
 
 class Pipeline:

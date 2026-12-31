@@ -1,4 +1,4 @@
-from ai.response import AIResponse
+﻿from ai.response import AIResponse
 
 
 class OpenRouterParser:

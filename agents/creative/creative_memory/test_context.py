@@ -1,5 +1,5 @@
-﻿from memory.memory_manager import MemoryManager
-from memory.context import MemoryContext
+﻿from creative_memory.memory_manager import MemoryManager
+from creative_memory.context import MemoryContext
 
 
 def main():

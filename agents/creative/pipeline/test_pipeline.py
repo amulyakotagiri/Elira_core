@@ -1,4 +1,4 @@
-from schemas.pipeline_context import PipelineContext
+﻿from schemas.pipeline_context import PipelineContext
 
 from pipeline.pipeline import Pipeline
 
@@ -23,7 +23,7 @@ from documentation.documentation_engine import DocumentationEngine
 from manuscript.manuscript import Manuscript
 from manuscript.exporter import ManuscriptExporter
 
-from memory.memory_manager import MemoryManager
+from creative_memory.memory_manager import MemoryManager
 
 from ai.manager.ai_manager import AIManager
 from ai.models.registry import ModelRegistry
@@ -147,7 +147,7 @@ documentation.add_note(
 
 memory = MemoryManager()
 
-from memory.memory import Memory
+from creative_memory.memory import Memory
 
 
 memory.add_long(

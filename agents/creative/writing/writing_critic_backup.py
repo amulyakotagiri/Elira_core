@@ -1,4 +1,4 @@
-from dataclasses import dataclass, field
+﻿from dataclasses import dataclass, field
 from typing import List
 import re
 
@@ -307,7 +307,7 @@ Analyze:
 - tense
 - continuity
 - repetition
-- clichés
+- clichÃ©s
 - filter words
 - show versus tell
 - emotional depth
@@ -454,7 +454,7 @@ Look specifically for:
 - sentence fragments
 - weak sentence rhythm
 - filter words
-- clichés
+- clichÃ©s
 - generic descriptions
 - excessive adjectives
 - show versus tell
@@ -501,7 +501,7 @@ If there is no spoken dialogue, explicitly state that.
 
 PROSE:
 Analyze sentence structure, rhythm,
-word choice, imagery, clichés, filter words,
+word choice, imagery, clichÃ©s, filter words,
 show-vs-tell and sensory detail.
 
 WORLD-BUILDING:
@@ -979,7 +979,7 @@ Timeline:
         text = text.strip()
 
         text = re.sub(
-            r"^[-*•]\s*",
+            r"^[-*â€¢]\s*",
             "",
             text
         )

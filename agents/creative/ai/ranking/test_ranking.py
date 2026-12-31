@@ -1,4 +1,4 @@
-from ai.capabilities.capability import Capability
+﻿from ai.capabilities.capability import Capability
 
 from ai.models.model import AIModel
 

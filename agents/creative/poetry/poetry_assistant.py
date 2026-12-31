@@ -1,4 +1,4 @@
-from ai.manager.request import AIRequest
+﻿from ai.manager.request import AIRequest
 from ai.capabilities.capability import Capability
 
 
@@ -56,7 +56,7 @@ Requirements:
 - Create original poetry.
 - Use vivid imagery.
 - Use meaningful sensory details.
-- Avoid generic AI clichés.
+- Avoid generic AI clichÃ©s.
 - Match the requested mood.
 - Respect the requested poetic form when provided.
 - Do not explain the poem.
@@ -360,7 +360,7 @@ IMPORTANT:
 - Preserve the author's requested intent.
 - Prefer specific imagery over generic descriptions.
 - Prefer concrete sensory details.
-- Avoid unnecessary clichés.
+- Avoid unnecessary clichÃ©s.
 - Do not explain your creative decisions unless
   explicitly requested.
 

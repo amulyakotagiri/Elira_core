@@ -1,4 +1,4 @@
-class DevelopmentalEditor:
+﻿class DevelopmentalEditor:
     """
     Reviews story development.
     """

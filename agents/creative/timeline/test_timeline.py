@@ -1,4 +1,4 @@
-from timeline.timeline_manager import TimelineManager
+﻿from timeline.timeline_manager import TimelineManager
 
 
 timeline = TimelineManager()

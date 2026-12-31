@@ -1,4 +1,4 @@
-from ai.models.model import AIModel
+﻿from ai.models.model import AIModel
 from ai.models.registry import ModelRegistry
 from ai.capabilities.capability import Capability
 

@@ -1,7 +1,7 @@
-from memory.memory import Memory
-from memory.embeddings import MemoryEmbedder
-from memory.postgres.postgres_memory import PostgresMemory
-from memory.postgres.postgres_vector import PostgresVectorStore
+﻿from creative_memory.memory import Memory
+from creative_memory.embeddings import MemoryEmbedder
+from creative_memory.postgres.postgres_memory import PostgresMemory
+from creative_memory.postgres.postgres_vector import PostgresVectorStore
 
 memory_store = PostgresMemory()
 vector_store = PostgresVectorStore()

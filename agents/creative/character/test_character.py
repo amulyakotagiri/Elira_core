@@ -1,4 +1,4 @@
-from character.character_manager import CharacterManager
+﻿from character.character_manager import CharacterManager
 
 
 manager = CharacterManager()

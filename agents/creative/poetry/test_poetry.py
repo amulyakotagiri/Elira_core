@@ -1,4 +1,4 @@
-from ai.manager.ai_manager import AIManager
+﻿from ai.manager.ai_manager import AIManager
 from ai.models.registry import ModelRegistry
 from ai.providers.registry import ProviderRegistry
 

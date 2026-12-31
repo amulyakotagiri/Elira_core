@@ -1,4 +1,4 @@
-from ai.capabilities.capability import Capability
+﻿from ai.capabilities.capability import Capability
 
 from ai.manager.fallback import FallbackManager
 from ai.manager.health_monitor import ModelHealth

@@ -1,4 +1,4 @@
-from ai.providers.huggingface.provider import HuggingFaceProvider
+﻿from ai.providers.huggingface.provider import HuggingFaceProvider
 
 
 print()

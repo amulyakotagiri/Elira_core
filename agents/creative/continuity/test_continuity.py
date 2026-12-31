@@ -1,4 +1,4 @@
-from character.character_manager import CharacterManager
+﻿from character.character_manager import CharacterManager
 from world.world_builder import WorldBuilder
 from timeline.timeline_manager import TimelineManager
 from continuity.continuity_engine import ContinuityEngine

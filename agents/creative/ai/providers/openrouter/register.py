@@ -1,4 +1,4 @@
-from ai.models.registry import ModelRegistry
+﻿from ai.models.registry import ModelRegistry
 
 from ai.providers.openrouter.discovery import OpenRouterDiscovery
 from ai.providers.openrouter.filters import OpenRouterFilters
@@ -46,7 +46,7 @@ class OpenRouterRegistrar:
             except Exception as error:
 
                 print(
-                    f"⚠ Could not register model: {error}"
+                    f"âš  Could not register model: {error}"
                 )
 
         return count

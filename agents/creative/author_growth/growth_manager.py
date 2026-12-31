@@ -2,7 +2,7 @@
 import os
 
 from author_growth.growth_profile import GrowthProfile
-from memory.memory import Memory
+from creative_memory.memory import Memory
 
 
 class GrowthManager:

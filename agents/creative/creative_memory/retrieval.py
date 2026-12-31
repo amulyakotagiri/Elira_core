@@ -1,4 +1,4 @@
-from memory.memory import Memory
+﻿from creative_memory.memory import Memory
 
 
 class MemoryRetriever:

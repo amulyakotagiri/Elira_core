@@ -1,4 +1,4 @@
-class Proofreader:
+﻿class Proofreader:
     """
     Checks grammar and spelling.
     """
