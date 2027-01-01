@@ -10,7 +10,7 @@ class OllamaProvider:
         self.url = f"{OLLAMA_HOST}/api/generate"
 
 
-    def generate(self, prompt):
+    def generate(self, prompt, image_data=None):
         payload = {
             "model": self.model,
             "prompt": prompt,

@@ -13,7 +13,7 @@ class GroqProvider(BaseProvider):
         self.client = Groq(api_key=api_key)
         self.model = model
 
-    def generate(self, prompt: str) -> str:
+    def generate(self, prompt: str, image_data=None) -> str:
         completion = self.client.chat.completions.create(
             model=self.model,
             messages=[{"role": "user", "content": prompt}],

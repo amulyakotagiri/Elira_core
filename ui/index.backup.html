@@ -1,0 +1,1751 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ELIRA — Cozy Mini-Bot Office</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f2fb;
+      --glass: rgba(255, 255, 255, 0.78);
+      --glass-strong: rgba(255, 255, 255, 0.92);
+      --border: rgba(255, 255, 255, 0.85);
+      --line: rgba(124, 108, 246, 0.22);
+      --text: #2b2442;
+      --muted: #6c638a;
+      --accent: #7c6cf6;
+      --pink: #f472b6;
+      --mint: #10b981;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at 30% 20%, #eef2ff 0%, #f7f3fb 55%, #fdf2f8 100%);
+      color: var(--text);
+      height: 100vh;
+      width: 100vw;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Full-Screen Artwork Stage */
+    .stage {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .scene-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      user-select: none;
+      -webkit-user-drag: none;
+      transition: opacity 0.25s ease;
+    }
+
+    /* Interactive Hotspots Overlay */
+    .hotspots-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 90px;
+      height: 90px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      pointer-events: auto;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+    .hotspot:hover {
+      border-color: var(--bot-color, var(--accent));
+      background: radial-gradient(circle, color-mix(in srgb, var(--bot-color, #7c6cf6) 22%, transparent), transparent 72%);
+      box-shadow: 0 0 22px color-mix(in srgb, var(--bot-color, #7c6cf6) 35%, transparent);
+    }
+    .hotspot.active {
+      border-color: var(--bot-color, var(--accent));
+      box-shadow: 0 0 0 6px color-mix(in srgb, var(--bot-color, #7c6cf6) 25%, transparent), 0 0 28px var(--bot-color, var(--accent));
+      animation: pulseHalo 1.5s ease-in-out infinite;
+    }
+    .hotspot-label {
+      transform: translateY(24px);
+      background: var(--glass-strong);
+      border: 1px solid var(--line);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 99px;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+      box-shadow: 0 4px 12px rgba(43, 36, 66, 0.12);
+    }
+    .hotspot:hover .hotspot-label,
+    .hotspot.active .hotspot-label {
+      opacity: 1;
+    }
+    .hotspot.working .hotspot-label {
+      background: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+
+    @keyframes pulseHalo {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -50%) scale(1.07); }
+    }
+
+    /* Floating Glass Top-Left Bar */
+    .top-left {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .glass-pill {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(124, 108, 246, 0.12);
+      border-radius: 99px;
+      padding: 7px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .brand-dot {
+      width: 26px; height: 26px; border-radius: 9px;
+      background: linear-gradient(135deg, #8b5cf6, #f472b6);
+      color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 13px;
+    }
+    .mode-switch { display: flex; gap: 4px; background: rgba(255,255,255,0.55); padding: 3px; border-radius: 99px; }
+    .mode-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 5px 11px; border-radius: 99px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .mode-btn.active {
+      background: var(--accent); color: #fff;
+      box-shadow: 0 3px 10px rgba(124, 108, 246, 0.28);
+    }
+
+    /* Floating Glass Top-Right Buttons */
+    .top-right {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .action-pill {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(124, 108, 246, 0.12);
+      border-radius: 99px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+    .action-pill:hover { background: var(--glass-strong); transform: translateY(-1px); }
+    .action-pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* Floating Drawers */
+    .drawer {
+      position: fixed;
+      top: 66px;
+      right: 16px;
+      width: 360px;
+      max-height: calc(100vh - 155px);
+      background: var(--glass-strong);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: 0 18px 40px rgba(43, 36, 66, 0.16);
+      padding: 16px;
+      overflow-y: auto;
+      z-index: 25;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .drawer.open { display: flex; }
+    .drawer h3 { font-size: 15px; font-weight: 800; }
+    .sub { font-size: 12px; color: var(--muted); }
+    .soft-box {
+      background: rgba(242, 238, 249, 0.85);
+      border-radius: 13px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .soft-box.important {
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+    }
+    .history-item {
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: rgba(242, 238, 249, 0.75);
+      cursor: pointer;
+      font-size: 12px;
+      transition: 0.15s ease;
+    }
+    .history-item:hover { background: #ede9fe; }
+    .history-item strong { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .history-item span { font-size: 10.5px; color: var(--muted); }
+
+    /* Response Card Overlay */
+    .response-panel {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 86px;
+      width: min(560px, calc(100vw - 32px));
+      max-height: 44vh;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(18px);
+      border: 2px solid #d8b4fe;
+      border-radius: 26px;
+      box-shadow: 0 20px 44px rgba(124, 108, 246, 0.22);
+      padding: 16px 20px;
+      overflow-y: auto;
+      z-index: 22;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .response-panel.open { display: flex; }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; }
+    .close-btn {
+      border: none; background: rgba(124, 108, 246, 0.12); color: var(--text);
+      width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-weight: 800;
+    }
+    .step-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .step-head { font-size: 12px; font-weight: 800; color: var(--accent); margin-bottom: 6px; }
+    .markdown-body { font-size: 13px; line-height: 1.55; }
+    .markdown-body h1, .markdown-body h2, .markdown-body h3 { font-size: 14px; margin: 6px 0 4px; }
+    .markdown-body ul, .markdown-body ol { padding-left: 18px; }
+
+    /* Floating Bottom Composer */
+    
+    /* Fluffy Cumulus Cloud Composer */
+    .composer {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(690px, calc(100vw - 32px));
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #ffffff;
+      border-radius: 40px;
+      padding: 12px 14px 12px 22px;
+      box-shadow:
+        0 14px 32px rgba(124, 108, 246, 0.16),
+        0 4px 12px rgba(244, 114, 182, 0.1),
+        inset 0 -6px 12px #f1e9ff,
+        inset 0 4px 8px #ffffff;
+      border: 3px solid #ffffff;
+      animation: trueCloudFloat 5s ease-in-out infinite;
+    }
+    
+    /* Overlapping cloud puff bubbles */
+    .composer::before {
+      content: "";
+      position: absolute;
+      top: -24px;
+      left: 36px;
+      width: 64px;
+      height: 52px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 
+        18px -4px 0 6px #ffffff,
+        42px -6px 0 12px #ffffff,
+        74px -2px 0 4px #ffffff,
+        102px 4px 0 -2px #ffffff,
+        -16px 6px 0 -2px #ffffff;
+      z-index: -1;
+    }
+    .composer::after {
+      content: "";
+      position: absolute;
+      top: -20px;
+      right: 48px;
+      width: 58px;
+      height: 48px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 
+        -18px -6px 0 4px #ffffff,
+        -46px -2px 0 8px #ffffff,
+        -70px 4px 0 0px #ffffff;
+      z-index: -1;
+    }
+    
+    @keyframes trueCloudFloat {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, -7px); }
+    }
+    
+    .target-chip {
+      background: #ede9fe;
+      color: #5b21b6;
+      border-radius: 99px;
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      border: 1px solid #d8b4fe;
+      box-shadow: 0 2px 6px rgba(124, 108, 246, 0.1);
+    }
+    .composer button {
+      border: none;
+      border-radius: 24px;
+      padding: 10px 22px;
+      background: linear-gradient(135deg, #a855f7, #f472b6);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3);
+      transition: all 0.2s ease;
+    }
+    .composer button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 6px 16px rgba(168, 85, 247, 0.4);
+    }
+
+    .composer::before,
+    .composer::after {
+      content: "";
+      position: absolute;
+      background: #ffffff;
+      border-radius: 50%;
+      z-index: -1;
+      box-shadow: 0 -4px 14px rgba(124, 108, 246, 0.08);
+    }
+    .composer::before {
+      width: 68px;
+      height: 68px;
+      top: -22px;
+      left: 44px;
+    }
+    .composer::after {
+      width: 54px;
+      height: 54px;
+      top: -18px;
+      right: 78px;
+    }
+    @keyframes cloudFloat {
+      0%, 100% { transform: translate(-50%, 0); }
+      50% { transform: translate(-50%, -6px); }
+    }
+    .target-chip {
+      background: #ede9fe;
+      color: #4c1d95;
+      border-radius: 99px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .composer input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 13.5px;
+      color: var(--text);
+    }
+    .composer button {
+      border: none;
+      border-radius: 99px;
+      padding: 9px 20px;
+      background: linear-gradient(135deg, #7c6cf6, #f472b6);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .composer button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .scene-img { animation: studioBreathe 14s ease-in-out infinite; }
+    @keyframes studioBreathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.018); } }
+    .hotspot {
+      border: 2px dashed color-mix(in srgb, var(--bot-color, var(--accent)) 55%, transparent) !important;
+      background: radial-gradient(circle, color-mix(in srgb, var(--bot-color, #7c6cf6) 12%, transparent), transparent 72%) !important;
+      animation: botIdleGlow 3.6s ease-in-out infinite;
+    }
+    .hotspot-label { opacity: 0.92 !important; }
+    .hotspot.working { animation: botBounce 0.9s ease-in-out infinite !important; }
+    @keyframes botIdleGlow {
+      0%, 100% { box-shadow: 0 0 8px color-mix(in srgb, var(--bot-color, #7c6cf6) 22%, transparent); }
+      50% { box-shadow: 0 0 22px color-mix(in srgb, var(--bot-color, #7c6cf6) 50%, transparent); }
+    }
+    @keyframes botBounce {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); }
+      50% { transform: translate(-50%, -58%) scale(1.08); }
+    }
+  
+    /* Living Animated Mini-Bot Sprites */
+    .bot-sprite {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      cursor: pointer;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      user-select: none;
+      transition: filter 0.2s ease, transform 0.2s ease;
+    }
+    .bot-sprite img {
+      width: 100%;
+      height: auto;
+      display: block;
+      pointer-events: none;
+      filter: drop-shadow(0 10px 14px rgba(100, 80, 160, 0.28));
+      animation: botFloat var(--dur, 3.6s) ease-in-out var(--delay, 0s) infinite;
+      transform-origin: center bottom;
+    }
+    .bot-sprite:hover {
+      z-index: 20;
+    }
+    .bot-sprite:hover img {
+      filter: drop-shadow(0 14px 20px rgba(168, 85, 247, 0.45));
+      animation: botBounce 0.7s ease-in-out infinite;
+    }
+    .bot-sprite.active img {
+      filter: drop-shadow(0 0 18px rgba(168, 85, 247, 0.75));
+      animation: botBounce 0.65s ease-in-out infinite;
+    }
+    .bot-label {
+      margin-top: -6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #4c1d95;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 3px 10px rgba(124, 108, 246, 0.2);
+      white-space: nowrap;
+      border: 1px solid rgba(216, 180, 254, 0.8);
+    }
+    @keyframes botFloat {
+      0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+      50% { transform: translateY(-9px) rotate(1.5deg); }
+    }
+    @keyframes botBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-13px) scale(1.06); }
+    }
+
+  
+    /* === ELIRA DELUXE POLISH: HIDE OLD RINGS + ZOOM + FLUFFY CLOUDS === */
+    /* Hide old static dashed hotspot rings & duplicate labels */
+    .hotspot, .hotspot-ring, .desk-hotspot, .agent-ring, .office-hotspot {
+      display: none !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    /* Smooth Office Camera Zoom Wrapper */
+    #office-stage, .office-container, .office-wrap {
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) !important;
+      transform-origin: center center;
+    }
+
+    /* Squad Connection Lines SVG */
+    #squad-connections {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 8;
+      opacity: 0;
+      transition: opacity 0.35s ease;
+    }
+    body.squad-mode #squad-connections,
+    .squad-view #squad-connections {
+      opacity: 1;
+    }
+    .squad-line {
+      stroke: url(#squadLineGrad);
+      stroke-width: 2.5;
+      stroke-dasharray: 6 6;
+      fill: none;
+      animation: dashFlow 18s linear infinite;
+      filter: drop-shadow(0 0 6px rgba(168, 85, 247, 0.35));
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -240; }
+    }
+
+    /* Zoomed-In Active Bot Highlight */
+    .bot-sprite.talking {
+      z-index: 40 !important;
+      transform: translate(-50%, -50%) scale(1.45) !important;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+    }
+    .bot-sprite.talking img {
+      filter: drop-shadow(0 18px 28px rgba(139, 92, 246, 0.55)) !important;
+      animation: botBounce 0.9s ease-in-out infinite !important;
+    }
+
+    /* True Fluffy Cumulus Cloud Input Composer */
+    .composer, .prompt-bar, .input-cloud {
+      position: relative;
+      background: linear-gradient(180deg, #ffffff 0%, #faf7ff 100%) !important;
+      border-radius: 999px !important;
+      border: 2px solid rgba(255, 255, 255, 0.95) !important;
+      box-shadow:
+        0 14px 35px rgba(139, 92, 246, 0.22),
+        inset 0 -6px 14px rgba(216, 180, 254, 0.28),
+        0 -16px 0 -4px #ffffff,
+        -90px -18px 0 -10px #ffffff,
+        90px -18px 0 -10px #ffffff,
+        -190px -10px 0 -14px #faf7ff,
+        190px -10px 0 -14px #faf7ff !important;
+      overflow: visible !important;
+    }
+
+    /* Fluffy Cloud Speech Bubble Beside the Active Bot */
+    #bot-cloud-reply {
+      position: fixed;
+      max-width: 320px;
+      min-width: 190px;
+      padding: 18px 24px;
+      background: #ffffff;
+      color: #3b0764;
+      font-size: 14px;
+      line-height: 1.5;
+      border-radius: 42px;
+      border: 2px solid rgba(243, 232, 255, 0.95);
+      box-shadow:
+        0 16px 38px rgba(124, 58, 237, 0.22),
+        inset 0 -5px 12px rgba(216, 180, 254, 0.22),
+        -22px -12px 0 -2px #ffffff,
+        24px -14px 0 -4px #ffffff,
+        0px -22px 0 -4px #ffffff;
+      z-index: 60;
+      display: none;
+      animation: cloudPop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #bot-cloud-reply::after {
+      content: "";
+      position: absolute;
+      bottom: -14px;
+      left: 34px;
+      width: 18px;
+      height: 18px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: -14px 12px 0 -4px #ffffff, 0 6px 12px rgba(124, 58, 237, 0.14);
+    }
+    #bot-cloud-reply .cloud-sender {
+      font-weight: 800;
+      font-size: 12px;
+      color: #7c3aed;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    #bot-cloud-reply .cloud-close {
+      cursor: pointer;
+      border: none;
+      background: #f3e8ff;
+      color: #6b21a8;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      font-weight: bold;
+      line-height: 22px;
+      text-align: center;
+    }
+    @keyframes cloudPop {
+      from { opacity: 0; transform: translateY(10px) scale(0.92); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Exit Zoom Back-Button */
+    #zoom-reset-btn {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 65;
+      display: none;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1.5px solid #d8b4fe;
+      color: #5b21b6;
+      font-weight: 800;
+      font-size: 12.5px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.18);
+    }
+
+  
+    /* === FIX: PIN CLOUD CHAT BAR TO BOTTOM + WORKING ZOOM RESET === */
+    .composer, .prompt-bar, .input-cloud {
+      position: fixed !important;
+      bottom: 24px !important;
+      top: auto !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      z-index: 50 !important;
+      width: min(760px, 92vw) !important;
+    }
+
+    #zoom-reset-btn {
+      position: fixed !important;
+      top: 76px !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      z-index: 9999 !important;
+      pointer-events: auto !important;
+      cursor: pointer !important;
+    }
+
+  
+    /* === REMOVE BACK BUTTON + TRUE PUFFY CIRCULAR CLOUD === */
+    #zoom-reset-btn {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
+    /* Hide the harsh rectangular border/card look on the reply drawer */
+    #bot-cloud-reply, .reply-card, .response-panel, .chat-drawer {
+      background: #ffffff !important;
+      border: none !important;
+      border-radius: 50% / 44% !important;
+      padding: 28px 36px !important;
+      max-width: 340px !important;
+      min-width: 240px !important;
+      text-align: center !important;
+      box-shadow:
+        0 18px 42px rgba(124, 58, 237, 0.18),
+        inset 0 -8px 18px rgba(216, 180, 254, 0.22),
+        /* Top & side cumulus cloud puffs */
+        -48px -18px 0 -10px #ffffff,
+        48px -18px 0 -10px #ffffff,
+        0px -30px 0 -6px #ffffff,
+        -68px 6px 0 -16px #ffffff,
+        68px 6px 0 -16px #ffffff !important;
+      overflow: visible !important;
+    }
+
+    /* Soft floating thought-bubble tail pointing to the bot */
+    #bot-cloud-reply::before {
+      content: "";
+      position: absolute;
+      bottom: -16px;
+      left: 38%;
+      width: 20px;
+      height: 20px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 6px 14px rgba(124, 58, 237, 0.15);
+    }
+    #bot-cloud-reply::after {
+      content: "";
+      position: absolute;
+      bottom: -30px;
+      left: 32%;
+      width: 11px;
+      height: 11px;
+      background: #ffffff;
+      border-radius: 50%;
+      box-shadow: 0 4px 10px rgba(124, 58, 237, 0.14);
+    }
+
+    /* True Puffy Cloud Input Composer */
+    .composer, .prompt-bar, .input-cloud {
+      border: none !important;
+      border-radius: 999px !important;
+      background: #ffffff !important;
+      box-shadow:
+        0 16px 36px rgba(139, 92, 246, 0.20),
+        inset 0 -6px 14px rgba(216, 180, 254, 0.20),
+        -120px -22px 0 -18px #ffffff,
+        120px -22px 0 -18px #ffffff,
+        -40px -28px 0 -14px #ffffff,
+        40px -28px 0 -14px #ffffff,
+        -210px -12px 0 -22px #ffffff,
+        210px -12px 0 -22px #ffffff !important;
+    }
+
+  
+    /* === FIX: STRIP INNER RECTANGLE + UNLOCK SCROLLING & SPACE === */
+    html, body {
+      overflow-y: auto !important;
+      overflow-x: auto !important;
+      min-height: 160vh !important;
+      height: auto !important;
+    }
+
+    /* Make the cloud reply a clean, seamless puffy cloud with internal scroll for long replies */
+    #bot-cloud-reply, .reply-card, .response-panel, .chat-drawer {
+      max-height: 56vh !important;
+      overflow-y: auto !important;
+      scrollbar-width: thin;
+      scrollbar-color: #d8b4fe transparent;
+    }
+
+    /* Remove the inner rectangular box border/background poking through the cloud */
+    #bot-cloud-reply > div,
+    .reply-card > div,
+    .response-panel > div,
+    .chat-drawer > div,
+    .reply-card .msg,
+    .response-panel .msg,
+    .reply-card .message-body,
+    .response-panel .message-body,
+    .chat-drawer .agent-reply,
+    .reply-card .agent-reply {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      padding: 6px 8px !important;
+      margin: 0 auto !important;
+      width: auto !important;
+      max-width: 100% !important;
+    }
+
+    /* Subtle grab cursor when hovering empty draggable space */
+    body.dragging-canvas {
+      cursor: grabbing !important;
+      user-select: none !important;
+    }
+
+  
+    /* === ELIRA ORBITAL SQUAD + AUTO-OFFICE ROUTING + BOTTOM SWITCHER === */
+    /* Orbital SVG Rings behind the Squad */
+    #squad-connections {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      pointer-events: none !important;
+      z-index: 4 !important;
+      transition: opacity 0.4s ease !important;
+    }
+
+    /* Smooth orbital positioning transition when switching Squad <-> Office */
+    .bot-sprite {
+      transition: left 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  top 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) !important;
+    }
+
+    /* Move the Office / Squad view switcher pill to the BOTTOM */
+    .view-switcher-bottom {
+      position: fixed !important;
+      bottom: 8px !important;
+      top: auto !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      z-index: 80 !important;
+      background: rgba(255, 255, 255, 0.92) !important;
+      backdrop-filter: blur(10px) !important;
+      border-radius: 999px !important;
+      padding: 4px 6px !important;
+      box-shadow: 0 8px 24px rgba(124, 58, 237, 0.18) !important;
+      border: 1.5px solid rgba(216, 180, 254, 0.7) !important;
+    }
+    /* Lift the fluffy cloud chat bar slightly above the bottom Office button */
+    .composer, .prompt-bar, .input-cloud {
+      bottom: 58px !important;
+    }
+  
+    #squad-connections {
+      display: none !important;
+      opacity: 0 !important;
+      visibility: hidden !important;
+    }
+
+  
+    /* === FIX BROKEN HEADER IMAGE + CLEAN TOP-LEFT LOGO === */
+    img[alt*="ELIRA Cozy Mini-Bot Office"] {
+      display: none !important;
+      opacity: 0 !important;
+    }
+
+    #elira-brand-badge {
+      position: fixed;
+      top: 16px;
+      left: 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 90;
+      padding: 6px 14px 6px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(216, 180, 254, 0.7);
+      box-shadow: 0 8px 22px rgba(124, 58, 237, 0.14);
+    }
+    #elira-brand-badge img {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+    #elira-brand-badge span {
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 0.04em;
+      color: #5b21b6;
+    }
+
+    /* Nudge top controls slightly right so they don't overlap the logo */
+    .view-switcher-bottom {
+      left: 50% !important;
+    }
+
+  
+    /* === FIX TOP-LEFT OVERLAP: LOGO + QUOTA + BOTTOM SWITCHER === */
+    #elira-brand-badge {
+      position: fixed !important;
+      top: 16px !important;
+      left: 18px !important;
+      z-index: 95 !important;
+      height: 40px !important;
+      box-sizing: border-box !important;
+    }
+
+    /* Push the top-left bar items (like quota) to the right of the logo */
+    .topbar, .top-bar, .header, header, .hud-left {
+      padding-left: 165px !important;
+      gap: 12px !important;
+      align-items: center !important;
+    }
+
+    /* Keep the Office / Squad toggle cleanly at the bottom center */
+    .view-switcher-bottom {
+      position: fixed !important;
+      bottom: 8px !important;
+      top: auto !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      z-index: 90 !important;
+    }
+
+  </style>
+</head>
+<body>
+  <!-- Full-Screen Diorama Stage -->
+  <div class="stage">
+    <div class="canvas-wrap">
+      <img id="sceneImg" class="scene-img" src="office_background/office_empty.png" alt="ELIRA Cozy Mini-Bot Office" />
+      <div class="hotspots-layer" id="hotspotsLayer"></div>
+    </div>
+  </div>
+
+  <!-- Top-Left Brand + Mode Switch + Quota -->
+  <div class="top-left">
+    <div class="glass-pill">
+      <div class="brand-dot">E</div>
+      <span>ELIRA</span>
+      <div class="mode-switch">
+        <button class="mode-btn active" id="btnOffice">Office</button>
+        <button class="mode-btn" id="btnAgents">Squad</button>
+      </div>
+    </div>
+    <div class="glass-pill" id="quotaPill">Loading quota...</div>
+  </div>
+
+  <!-- Top-Right Morning Standup & History Buttons -->
+  <div class="top-right">
+    <button class="action-pill" id="btnBriefing">Standup</button>
+    <button class="action-pill" id="btnHistory">History</button>
+  </div>
+
+  <!-- Morning Briefing Drawer -->
+  <aside class="drawer" id="drawerBriefing">
+    <div>
+      <h3 id="greetingHeadline">Good afternoon, Amulya!</h3>
+      <p class="sub">Your Mini-Bot Squad is at their desks.</p>
+    </div>
+    <div class="sub" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em;">Research Bot News</div>
+    <div class="soft-box"><strong>AI Tools:</strong> Visual multi-agent offices boost daily founder retention.</div>
+    <div class="soft-box"><strong>India SaaS:</strong> GST-ready invoicing workflows remain high-intent for solo builders.</div>
+
+    <div class="sub" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em;">Assistant Bot Mail Triage</div>
+    <div class="soft-box important"><strong>IMPORTANT:</strong> Pilot user reply on InvoiceAI PDF export.</div>
+    <div class="soft-box important"><strong>IMPORTANT:</strong> DB & hosting usage healthy within free tier.</div>
+    <div class="soft-box"><strong>LOW:</strong> 3 newsletters & 2 receipts archived.</div>
+  </aside>
+
+  <!-- History Drawer -->
+  <aside class="drawer" id="drawerHistory">
+    <h3>Recent Runs</h3>
+    <div id="historyList" style="display:flex;flex-direction:column;gap:8px;">
+      <div class="sub">No runs yet.</div>
+    </div>
+  </aside>
+
+  <!-- Live Response Overlay -->
+  <section class="response-panel" id="responsePanel">
+    <div class="panel-head">
+      <strong style="font-size:13px;" id="responseTitle">Response</strong>
+      <button class="close-btn" id="closeResponse">×</button>
+    </div>
+    <div id="responseContent" style="display:flex;flex-direction:column;gap:8px;"></div>
+  </section>
+
+  <!-- Floating Bottom Prompt Bar -->
+  <form class="composer" id="runForm">
+    <span class="target-chip" id="targetChip" title="Click to reset to Chief Orchestrator">Chief Orchestrator</span>
+    <input id="promptInput" placeholder="Ask ELIRA or click any Mini-Bot in the office to chat 1-on-1..." autocomplete="off" />
+    <button type="submit" id="runBtn">Send</button>
+  </form>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:8000";
+    const FOUNDER_NAME = "Amulya";
+    const USER_ID = "founder_1";
+    const USER_PLAN = "pro";
+
+    // Match these two filenames to whatever is inside ui/office_background/
+    const OFFICE_IMG = "office_background/office_empty.png";
+    const AGENTS_IMG = "office_background/agents.png";
+
+    // Approximate desk positions (% of screen) for the Mini-Bots in the office image
+    const OFFICE_SPOTS = [
+      { id: "research_agent",          label: "Research",     color: "#0ea5e9", x: 24, y: 55 },
+      { id: "technical_engineer",      label: "Tech Eng",     color: "#10b981", x: 38, y: 40 },
+      { id: "strategy_agent",          label: "Strategy",     color: "#eab308", x: 54, y: 26 },
+      { id: "marketing_agent",         label: "Marketing",    color: "#ec4899", x: 63, y: 42 },
+      { id: "sales_agent",             label: "Sales",        color: "#f97316", x: 62, y: 62 },
+      { id: "corporate_finance_agent", label: "Corp Fin",     color: "#f59e0b", x: 75, y: 51 },
+      { id: "personal_finance_agent",  label: "Personal Fin", color: "#14b8a6", x: 54, y: 74 },
+      { id: "creative_director",       label: "Creative",     color: "#a855f7", x: 46, y: 70 },
+      { id: "personal_agent",          label: "Assistant",    color: "#6366f1", x: 35, y: 67 },
+      { id: "planning_agent",          label: "Planning",     color: "#8b5cf6", x: 50, y: 50 },
+    ];
+
+    let mode = "office";
+    let targetAgent = null;
+    const el = (id) => document.getElementById(id);
+
+    function headers() {
+      return {
+        "Content-Type": "application/json",
+        "X-User-ID": USER_ID,
+        "X-User-Plan": USER_PLAN,
+      };
+    }
+
+    function updateGreeting() {
+      const h = new Date().getHours();
+      const s = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+      el("greetingHeadline").textContent = `${s}, ${FOUNDER_NAME}!`;
+    }
+
+    function setTarget(id) {
+      targetAgent = id;
+      if (!id) {
+        el("targetChip").textContent = "Chief Orchestrator";
+        el("promptInput").placeholder = "Ask ELIRA or click any Mini-Bot in the office to chat 1-on-1...";
+      } else {
+        const bot = OFFICE_SPOTS.find((b) => b.id === id);
+        el("targetChip").textContent = `${bot ? bot.label : id} (1-on-1) ×`;
+        el("promptInput").placeholder = `Talk directly to ${bot ? bot.label : id}...`;
+      }
+      renderHotspots();
+    }
+
+    function renderHotspots(workingSet = new Set()) {
+      const layer = el("hotspotsLayer");
+      layer.innerHTML = "";
+      if (mode !== "office") return;
+
+      OFFICE_SPOTS.forEach((spot) => {
+        const isWorking = workingSet.has(spot.id);
+        const isSelected = targetAgent === spot.id;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "hotspot" + (isSelected || isWorking ? " active" : "") + (isWorking ? " working" : "");
+        btn.style.left = `${spot.x}%`;
+        btn.style.top = `${spot.y}%`;
+        btn.style.setProperty("--bot-color", spot.color);
+        btn.innerHTML = `<span class="hotspot-label">${isWorking ? spot.label + " · Working..." : spot.label}</span>`;
+        btn.onclick = () => {
+          setTarget(targetAgent === spot.id ? null : spot.id);
+          el("promptInput").focus();
+        };
+        layer.appendChild(btn);
+      });
+    }
+
+    function friendlyName(id) {
+      if (id === 'chief_orchestrator') return 'Chief Orchestrator';
+      const spot = OFFICE_SPOTS.find((b) => b.id === id);
+      return spot ? spot.label + ' Bot' : id;
+    }
+    function showResponse(title, steps) {
+      el("responseTitle").textContent = title;
+      const box = el("responseContent");
+      box.innerHTML = "";
+      steps.forEach((s) => {
+        const card = document.createElement("div");
+        card.className = "step-card";
+        card.innerHTML = `
+          <div class="step-head">${friendlyName(s.agent_name)}</div>
+          <div class="markdown-body">${marked.parse(s.output || "")}</div>
+        `;
+        box.appendChild(card);
+      });
+      el("responsePanel").classList.add("open");
+    }
+
+    async function loadQuota() {
+      try {
+        const res = await fetch(`${API_BASE}/quota`, { headers: headers() });
+        const data = await res.json();
+        if (res.ok) el("quotaPill").textContent = `${data.used_today} / ${data.daily_limit} today · ${data.plan}`;
+      } catch (_) {
+        el("quotaPill").textContent = "Server offline";
+      }
+    }
+
+    async function loadHistory() {
+      try {
+        const res = await fetch(`${API_BASE}/history`, { headers: headers() });
+        const data = await res.json();
+        const list = el("historyList");
+        if (!res.ok || !data.history?.length) return;
+        list.innerHTML = "";
+        data.history.forEach((item) => {
+          const div = document.createElement("div");
+          div.className = "history-item";
+          const agents = (item.steps || []).map((s) => s.agent_name).join(" → ");
+          div.innerHTML = `<strong>${item.query}</strong><span>${agents || "auto"}</span>`;
+          div.onclick = () => showResponse(item.query, item.steps || []);
+          list.appendChild(div);
+        });
+      } catch (_) {}
+    }
+
+    el("btnOffice").onclick = () => {
+      mode = "office";
+      el("sceneImg").src = OFFICE_IMG;
+      el("btnOffice").classList.add("active");
+      el("btnAgents").classList.remove("active");
+      renderHotspots();
+    };
+    el("btnAgents").onclick = () => {
+      mode = "agents";
+      el("sceneImg").src = AGENTS_IMG;
+      el("btnAgents").classList.add("active");
+      el("btnOffice").classList.remove("active");
+      renderHotspots();
+    };
+    el("btnBriefing").onclick = () => {
+      el("drawerHistory").classList.remove("open");
+      el("btnHistory").classList.remove("active");
+      el("drawerBriefing").classList.toggle("open");
+      el("btnBriefing").classList.toggle("active");
+    };
+    el("btnHistory").onclick = () => {
+      el("drawerBriefing").classList.remove("open");
+      el("btnBriefing").classList.remove("active");
+      el("drawerHistory").classList.toggle("open");
+      el("btnHistory").classList.toggle("active");
+      loadHistory();
+    };
+    el("closeResponse").onclick = () => el("responsePanel").classList.remove("open");
+    el("targetChip").onclick = () => setTarget(null);
+
+    el("runForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const prompt = el("promptInput").value.trim();
+      if (!prompt) return;
+
+      el("runBtn").disabled = true;
+      renderHotspots(new Set(targetAgent ? [targetAgent] : ["planning_agent", "technical_engineer"]));
+
+      try {
+        const body = { prompt };
+        if (targetAgent) body.agent_sequence = [targetAgent];
+        const res = await fetch(`${API_BASE}/run`, {
+          method: "POST",
+          headers: headers(),
+          body: JSON.stringify(body),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showResponse("Error", [{ agent_name: "system", output: data.detail || "Request failed" }]);
+        } else {
+          showResponse(data.query, data.steps || []);
+          el("promptInput").value = "";
+          await loadQuota();
+          await loadHistory();
+        }
+      } catch (err) {
+        showResponse("Connection Error", [{ agent_name: "system", output: `Could not reach ${API_BASE}: ${err.message}` }]);
+      } finally {
+        el("runBtn").disabled = false;
+        renderHotspots();
+      }
+    });
+
+    updateGreeting();
+    renderHotspots();
+    loadQuota();
+    loadHistory();
+  </script>
+
+  <div id="bot-squad-layer">
+    <div class="bot-sprite" data-agent="orchestrator" data-label="Chief Orchestrator" style="left:49%; top:49%; width:135px; --dur:3.8s; --delay:0s;" onclick="selectBot(this)">
+      <img src="office_background/orchestrator.png" alt="Chief Orchestrator">
+      <span class="bot-label">ELIRA</span>
+    </div>
+    <div class="bot-sprite" data-agent="research_agent" data-label="Research Bot" style="left:16%; top:56%; width:92px; --dur:3.5s; --delay:0.3s;" onclick="selectBot(this)">
+      <img src="office_background/research.png" alt="Research Bot">
+      <span class="bot-label">Research</span>
+    </div>
+    <div class="bot-sprite" data-agent="tech_agent" data-label="Tech Engineer" style="left:33%; top:39%; width:94px; --dur:3.2s; --delay:0.7s;" onclick="selectBot(this)">
+      <img src="office_background/tech_eng.png" alt="Technical Engineer Bot">
+      <span class="bot-label">Tech Eng</span>
+    </div>
+    <div class="bot-sprite" data-agent="strategy_agent" data-label="Strategy Bot" style="left:53%; top:15%; width:90px; --dur:4.1s; --delay:0.2s;" onclick="selectBot(this)">
+      <img src="office_background/strategy.png" alt="Strategy Bot">
+      <span class="bot-label">Strategy</span>
+    </div>
+    <div class="bot-sprite" data-agent="marketing_agent" data-label="Marketing Bot" style="left:64%; top:38%; width:94px; --dur:3.4s; --delay:0.5s;" onclick="selectBot(this)">
+      <img src="office_background/marketing.png" alt="Marketing Bot">
+      <span class="bot-label">Marketing</span>
+    </div>
+    <div class="bot-sprite" data-agent="sales_agent" data-label="Sales Bot" style="left:63%; top:65%; width:94px; --dur:3.7s; --delay:0.9s;" onclick="selectBot(this)">
+      <img src="office_background/sales.png" alt="Sales Bot">
+      <span class="bot-label">Sales</span>
+    </div>
+    <div class="bot-sprite" data-agent="finance_agent" data-label="Corp Fin Bot" style="left:82%; top:52%; width:92px; --dur:3.9s; --delay:0.4s;" onclick="selectBot(this)">
+      <img src="office_background/corp_fin.png" alt="Corporate Finance Bot">
+      <span class="bot-label">Corp Fin</span>
+    </div>
+    <div class="bot-sprite" data-agent="personal_finance_agent" data-label="Personal Fin" style="left:54%; top:78%; width:90px; --dur:3.6s; --delay:1.1s;" onclick="selectBot(this)">
+      <img src="office_background/personal_fin.png" alt="Personal Finance Bot">
+      <span class="bot-label">Personal Fin</span>
+    </div>
+    <div class="bot-sprite" data-agent="personal_agent" data-label="Assistant Bot" style="left:28%; top:66%; width:96px; --dur:3.3s; --delay:0.6s;" onclick="selectBot(this)">
+      <img src="office_background/assistant.png" alt="Personal Assistant Bot">
+      <span class="bot-label">Assistant</span>
+    </div>
+    <div class="bot-sprite" data-agent="creative_agent" data-label="Creative Director" style="left:41%; top:73%; width:92px; --dur:3.8s; --delay:0.8s;" onclick="selectBot(this)">
+      <img src="office_background/creative.png" alt="Creative Director Bot">
+      <span class="bot-label">Creative</span>
+    </div>
+    <div class="bot-sprite" data-agent="planning_agent" data-label="Planning Bot" style="left:44%; top:24%; width:88px; --dur:3.5s; --delay:0.1s;" onclick="selectBot(this)">
+      <img src="office_background/planning.png" alt="Planning Bot">
+      <span class="bot-label">Planning</span>
+    </div>
+  </div>
+
+  <script>
+    function selectBot(el) {
+      document.querySelectorAll('.bot-sprite').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+      const agent = el.dataset.agent;
+      const label = el.dataset.label;
+      if (typeof window.setTargetAgent === 'function') {
+        window.setTargetAgent(agent === 'orchestrator' ? null : agent, label);
+      } else {
+        const chip = document.querySelector('.target-chip');
+        if (chip) chip.textContent = label + ' (1-on-1)';
+        const input = document.querySelector('.composer input, .composer textarea');
+        if (input) input.placeholder = 'Talk directly to ' + label + '...';
+      }
+    }
+  </script>
+
+
+  <!-- Squad SVG Connection Lines -->
+  <svg id="squad-connections" viewBox="0 0 100 100" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="squadLineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#a855f7" stop-opacity="0.85"/>
+        <stop offset="100%" stop-color="#ec4899" stop-opacity="0.75"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- Fluffy Cloud Reply Beside Active Bot -->
+  <div id="bot-cloud-reply">
+    <div class="cloud-sender">
+      <span id="cloud-sender-name">ELIRA</span>
+      <button class="cloud-close" onclick="resetOfficeZoom()" title="Zoom out">×</button>
+    </div>
+    <div id="cloud-reply-text"></div>
+  </div>
+
+  <!-- Zoom Out Pill -->
+  <button id="zoom-reset-btn" onclick="resetOfficeZoom()">← Back to Full Office</button>
+
+  <script>
+    // Draw curved dashed lines from ELIRA (center) to every specialist in Squad mode
+    function drawSquadLines() {
+      const svg = document.getElementById("squad-connections");
+      const hub = document.querySelector('.bot-sprite[data-agent="orchestrator"]');
+      if (!svg || !hub) return;
+      svg.querySelectorAll(".squad-line").forEach(n => n.remove());
+      const hx = parseFloat(hub.style.left) || 49;
+      const hy = parseFloat(hub.style.top) || 49;
+      document.querySelectorAll(".bot-sprite").forEach(bot => {
+        if (bot === hub) return;
+        const bx = parseFloat(bot.style.left);
+        const by = parseFloat(bot.style.top);
+        if (isNaN(bx) || isNaN(by)) return;
+        const mx = (hx + bx) / 2;
+        const my = (hy + by) / 2 - 4;
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("class", "squad-line");
+        path.setAttribute("d", `M ${hx} ${hy} Q ${mx} ${my} ${bx} ${by}`);
+        svg.appendChild(path);
+      });
+    }
+
+    // Smooth camera zoom into the clicked bot's office desk
+    window.zoomToBot = function(el) {
+      document.querySelectorAll(".bot-sprite").forEach(b => b.classList.remove("talking"));
+      el.classList.add("talking");
+
+      const stage = document.querySelector("#office-stage, .office-container, .office-wrap");
+      const x = parseFloat(el.style.left) || 50;
+      const y = parseFloat(el.style.top) || 50;
+      if (stage) {
+        stage.style.transformOrigin = `${x}% ${y}%`;
+        stage.style.transform = "scale(1.55)";
+      }
+
+      const btn = document.getElementById("zoom-reset-btn");
+      if (btn) btn.style.display = "block";
+    };
+
+    window.resetOfficeZoom = function() {
+      document.querySelectorAll(".bot-sprite").forEach(b => b.classList.remove("talking"));
+      const stage = document.querySelector("#office-stage, .office-container, .office-wrap");
+      if (stage) stage.style.transform = "scale(1)";
+      const cloud = document.getElementById("bot-cloud-reply");
+      if (cloud) cloud.style.display = "none";
+      const btn = document.getElementById("zoom-reset-btn");
+      if (btn) btn.style.display = "none";
+    };
+
+    // Show a fluffy cloud reply right beside the active bot
+    window.showBotCloudReply = function(agentName, text) {
+      const cloud = document.getElementById("bot-cloud-reply");
+      const nameEl = document.getElementById("cloud-sender-name");
+      const textEl = document.getElementById("cloud-reply-text");
+      if (!cloud || !nameEl || !textEl) return;
+
+      nameEl.textContent = agentName || "ELIRA";
+      textEl.textContent = text;
+
+      const active = document.querySelector(".bot-sprite.talking, .bot-sprite.active") ||
+                     document.querySelector('.bot-sprite[data-agent="orchestrator"]');
+      if (active) {
+        const rect = active.getBoundingClientRect();
+        const rightSpace = window.innerWidth - rect.right;
+        const leftPos = rightSpace > 340 ? rect.right + 22 : Math.max(20, rect.left - 310);
+        const topPos = Math.max(24, Math.min(window.innerHeight - 220, rect.top - 10));
+        cloud.style.left = leftPos + "px";
+        cloud.style.top = topPos + "px";
+      }
+      cloud.style.display = "block";
+    };
+
+    // Wrap selectBot so every click zooms right into their office
+    const _origSelectBot = window.selectBot;
+    window.selectBot = function(el) {
+      if (typeof _origSelectBot === "function") _origSelectBot(el);
+      window.zoomToBot(el);
+    };
+
+    window.addEventListener("load", drawSquadLines);
+    window.addEventListener("resize", drawSquadLines);
+  </script>
+
+
+  <script>
+    window.resetOfficeZoom = function() {
+      document.querySelectorAll(".bot-sprite").forEach(b => {
+        b.classList.remove("talking", "active");
+        b.style.transform = "";
+      });
+      const stage = document.querySelector("#office-stage, .office-container, .office-wrap");
+      if (stage) {
+        stage.style.transform = "scale(1)";
+        stage.style.transformOrigin = "center center";
+      }
+      const cloud = document.getElementById("bot-cloud-reply");
+      if (cloud) cloud.style.display = "none";
+      const btn = document.getElementById("zoom-reset-btn");
+      if (btn) btn.style.display = "none";
+    };
+
+    // Allow clicking the button directly OR pressing Escape to zoom out
+    document.addEventListener("DOMContentLoaded", () => {
+      const btn = document.getElementById("zoom-reset-btn");
+      if (btn) btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        window.resetOfficeZoom();
+      });
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") window.resetOfficeZoom();
+    });
+  </script>
+
+
+  <script>
+    // Click anywhere on the empty office background (not on a bot or chat bar) to zoom back out
+    document.addEventListener("click", (e) => {
+      const clickedBot = e.target.closest(".bot-sprite");
+      const clickedComposer = e.target.closest(".composer, .prompt-bar, .input-cloud");
+      const clickedCloud = e.target.closest("#bot-cloud-reply, .reply-card, .response-panel, .chat-drawer");
+      const clickedTopNav = e.target.closest("button, a, nav, header, .tabs, .nav-pill");
+
+      if (!clickedBot && !clickedComposer && !clickedCloud && !clickedTopNav) {
+        if (typeof window.resetOfficeZoom === "function") {
+          window.resetOfficeZoom();
+        }
+      }
+    });
+  </script>
+
+
+  <script>
+    function drawSquadLinesLive() {
+      const svg = document.getElementById("squad-connections");
+      const hub = document.querySelector('.bot-sprite[data-agent="orchestrator"]');
+      if (!svg || !hub) return;
+
+      svg.querySelectorAll(".squad-line").forEach(n => n.remove());
+
+      // Use real pixel positions on screen so lines ALWAYS hit the center of each bot
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+
+      const hRect = hub.getBoundingClientRect();
+      const hx = hRect.left + hRect.width / 2;
+      const hy = hRect.top + hRect.height / 2;
+
+      document.querySelectorAll(".bot-sprite").forEach(bot => {
+        if (bot === hub) return;
+        const r = bot.getBoundingClientRect();
+        const bx = r.left + r.width / 2;
+        const by = r.top + r.height / 2;
+
+        // Gentle curved arc between ELIRA and each specialist
+        const mx = (hx + bx) / 2;
+        const my = (hy + by) / 2 - 22;
+
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("class", "squad-line");
+        path.setAttribute("d", `M ${hx} ${hy} Q ${mx} ${my} ${bx} ${by}`);
+        path.setAttribute("stroke", "#a855f7");
+        path.setAttribute("stroke-opacity", "0.65");
+        path.setAttribute("stroke-width", "3");
+        path.setAttribute("stroke-dasharray", "8 7");
+        path.setAttribute("fill", "none");
+        svg.appendChild(path);
+      });
+    }
+
+    function syncSquadVisibility() {
+      const svg = document.getElementById("squad-connections");
+      if (!svg) return;
+
+      // Check if the Squad tab button looks active OR if office background is hidden
+      const squadBtn = Array.from(document.querySelectorAll("button"))
+        .find(b => b.textContent.trim().toLowerCase() === "squad");
+      const squadActive = squadBtn && (
+        squadBtn.classList.contains("active") ||
+        squadBtn.classList.contains("selected") ||
+        getComputedStyle(squadBtn).backgroundColor.includes("124") ||
+        getComputedStyle(squadBtn).backgroundColor.includes("129") ||
+        getComputedStyle(squadBtn).backgroundColor.includes("139") ||
+        getComputedStyle(squadBtn).backgroundColor.includes("147") ||
+        getComputedStyle(squadBtn).color === "rgb(255, 255, 255)"
+      );
+
+      if (squadActive) {
+        svg.style.opacity = "1";
+        svg.style.zIndex = "5";
+        drawSquadLinesLive();
+      } else {
+        svg.style.opacity = "0";
+      }
+    }
+
+    // Re-sync on click, load, and resize
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("button")) {
+        setTimeout(syncSquadVisibility, 80);
+      }
+    });
+    window.addEventListener("load", () => setTimeout(syncSquadVisibility, 150));
+    window.addEventListener("resize", syncSquadVisibility);
+  </script>
+
+
+  <script>
+    // Enable click-and-drag panning on the empty office/squad space
+    (function enableCanvasDrag() {
+      let isDown = false, startX = 0, startY = 0, scrollX = 0, scrollY = 0;
+
+      document.addEventListener("mousedown", (e) => {
+        // Don't start panning when clicking bots, buttons, inputs, or the cloud reply
+        if (e.target.closest(".bot-sprite, .composer, .prompt-bar, .input-cloud, #bot-cloud-reply, .reply-card, .response-panel, .chat-drawer, button, input, textarea, a")) {
+          return;
+        }
+        isDown = true;
+        document.body.classList.add("dragging-canvas");
+        startX = e.clientX;
+        startY = e.clientY;
+        scrollX = window.scrollX;
+        scrollY = window.scrollY;
+      });
+
+      document.addEventListener("mousemove", (e) => {
+        if (!isDown) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        window.scrollTo(scrollX - dx, scrollY - dy);
+      });
+
+      const stopDrag = () => {
+        isDown = false;
+        document.body.classList.remove("dragging-canvas");
+      };
+      document.addEventListener("mouseup", stopDrag);
+      document.addEventListener("mouseleave", stopDrag);
+    })();
+  </script>
+
+
+  <script>
+    (function setupOrbitalSquadAndRouting() {
+      // Exact orbital positions matching your reference image (10 specialists around ELIRA)
+      const ORBITAL_POS = {
+        orchestrator:           { left: 50, top: 47, width: 155 },
+        planning_agent:         { left: 37, top: 20, width: 92 },
+        marketing_agent:        { left: 63, top: 20, width: 92 },
+        sales_agent:            { left: 76, top: 32, width: 92 },
+        research_agent:         { left: 84, top: 50, width: 92 },
+        tech_agent:             { left: 76, top: 68, width: 92 },
+        creative_agent:         { left: 63, top: 76, width: 92 },
+        personal_finance_agent: { left: 37, top: 76, width: 92 },
+        finance_agent:          { left: 24, top: 66, width: 92 },
+        personal_agent:         { left: 16, top: 48, width: 94 },
+        strategy_agent:         { left: 24, top: 31, width: 92 }
+      };
+
+      // Save each bot's original Office desk coordinates
+      const OFFICE_POS = {};
+      function saveOfficeCoords() {
+        document.querySelectorAll(".bot-sprite").forEach(bot => {
+          const id = bot.dataset.agent;
+          if (!OFFICE_POS[id]) {
+            OFFICE_POS[id] = {
+              left: bot.style.left,
+              top: bot.style.top,
+              width: bot.style.width
+            };
+          }
+        });
+      }
+
+      function drawOrbitalRings() {
+        const svg = document.getElementById("squad-connections");
+        if (!svg) return;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+        svg.innerHTML = `
+          <defs>
+            <linearGradient id="orbitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#c4b5fd" stop-opacity="0.75"/>
+              <stop offset="50%" stop-color="#f9a8d4" stop-opacity="0.75"/>
+              <stop offset="100%" stop-color="#93c5fd" stop-opacity="0.75"/>
+            </linearGradient>
+          </defs>
+          <!-- Outer solid orbital ring connecting all 10 specialists -->
+          <ellipse cx="${w * 0.50}" cy="${h * 0.48}" rx="${w * 0.34}" ry="${h * 0.29}"
+                   fill="none" stroke="url(#orbitGrad)" stroke-width="3" />
+          <!-- Inner dashed orbital ring around ELIRA -->
+          <ellipse cx="${w * 0.50}" cy="${h * 0.47}" rx="${w * 0.20}" ry="${h * 0.17}"
+                   fill="none" stroke="#c084fc" stroke-opacity="0.45" stroke-width="2" stroke-dasharray="8 8" />
+          <!-- Center glowing halo ring -->
+          <ellipse cx="${w * 0.50}" cy="${h * 0.47}" rx="${w * 0.11}" ry="${h * 0.08}"
+                   fill="none" stroke="#a855f7" stroke-opacity="0.35" stroke-width="2" />
+        `;
+      }
+
+      function findTabButtons() {
+        const btns = Array.from(document.querySelectorAll("button"));
+        return {
+          officeBtn: btns.find(b => b.textContent.trim().toLowerCase() === "office"),
+          squadBtn: btns.find(b => b.textContent.trim().toLowerCase() === "squad")
+        };
+      }
+
+      function moveSwitcherToBottom() {
+        const { officeBtn } = findTabButtons();
+        if (officeBtn && officeBtn.parentElement) {
+          officeBtn.parentElement.classList.add("view-switcher-bottom");
+        }
+      }
+
+      function applySquadLayout() {
+        saveOfficeCoords();
+        document.querySelectorAll(".bot-sprite").forEach(bot => {
+          const pos = ORBITAL_POS[bot.dataset.agent];
+          if (pos) {
+            bot.style.left = pos.left + "%";
+            bot.style.top = pos.top + "%";
+            bot.style.width = pos.width + "px";
+          }
+        });
+        const svg = document.getElementById("squad-connections");
+        if (svg) {
+          svg.style.opacity = "1";
+          drawOrbitalRings();
+        }
+      }
+
+      function applyOfficeLayout() {
+        document.querySelectorAll(".bot-sprite").forEach(bot => {
+          const orig = OFFICE_POS[bot.dataset.agent];
+          if (orig) {
+            bot.style.left = orig.left;
+            bot.style.top = orig.top;
+            bot.style.width = orig.width;
+          }
+        });
+        const svg = document.getElementById("squad-connections");
+        if (svg) svg.style.opacity = "0";
+      }
+
+      // Hook Office / Squad buttons
+      document.addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        const txt = btn.textContent.trim().toLowerCase();
+        if (txt === "squad") {
+          setTimeout(applySquadLayout, 30);
+        } else if (txt === "office") {
+          setTimeout(applyOfficeLayout, 30);
+        }
+      });
+
+      // Clicking any specialist bot auto-routes to Office and zooms into their desk
+      const prevSelectBot = window.selectBot;
+      window.selectBot = function(el) {
+        const { officeBtn } = findTabButtons();
+        const svg = document.getElementById("squad-connections");
+        const isSquadOpen = svg && svg.style.opacity === "1";
+
+        if (isSquadOpen && officeBtn && el.dataset.agent !== "orchestrator") {
+          officeBtn.click();
+          applyOfficeLayout();
+          setTimeout(() => {
+            if (typeof prevSelectBot === "function") prevSelectBot(el);
+            if (typeof window.zoomToBot === "function") window.zoomToBot(el);
+          }, 350);
+          return;
+        }
+        if (typeof prevSelectBot === "function") prevSelectBot(el);
+      };
+
+      // Open on SQUAD first when the page loads
+      window.addEventListener("load", () => {
+        saveOfficeCoords();
+        moveSwitcherToBottom();
+        const { squadBtn } = findTabButtons();
+        if (squadBtn) squadBtn.click();
+        setTimeout(applySquadLayout, 120);
+      });
+      window.addEventListener("resize", () => {
+        const svg = document.getElementById("squad-connections");
+        if (svg && svg.style.opacity === "1") drawOrbitalRings();
+      });
+    })();
+  </script>
+
+
+  <div id="elira-brand-badge">
+    <img src="office_background/logo.png" alt="ELIRA" onerror="this.src='office_background/orchestrator.png'" />
+    <span>ELIRA</span>
+  </div>
+
+
+  <script>
+    window.addEventListener("load", () => {
+      // Find the Office / Squad toggle container and lock it to the bottom center
+      const btns = Array.from(document.querySelectorAll("button"));
+      const officeBtn = btns.find(b => b.textContent.trim().toLowerCase() === "office");
+      if (officeBtn && officeBtn.parentElement) {
+        officeBtn.parentElement.classList.add("view-switcher-bottom");
+      }
+
+      // Find the quota pill ("/ 500 today") and position it cleanly next to the ELIRA logo
+      const quotaEl = Array.from(document.querySelectorAll("div, span, button"))
+        .find(el => el.children.length === 0 && el.textContent.includes("/ 500 today"));
+      if (quotaEl) {
+        const pill = quotaEl.closest("div, span") || quotaEl;
+        pill.style.position = "fixed";
+        pill.style.top = "16px";
+        pill.style.left = "160px";
+        pill.style.zIndex = "94";
+        pill.style.height = "40px";
+        pill.style.display = "inline-flex";
+        pill.style.alignItems = "center";
+        pill.style.boxSizing = "border-box";
+      }
+    });
+  </script>
+
+
+  <script>
+    (function forceCleanTopBar() {
+      function arrange() {
+        // 1. Place the ELIRA logo badge cleanly at top-left
+        const badge = document.getElementById("elira-brand-badge");
+        if (badge) {
+          badge.style.setProperty("position", "fixed", "important");
+          badge.style.setProperty("top", "16px", "important");
+          badge.style.setProperty("left", "18px", "important");
+          badge.style.setProperty("z-index", "999", "important");
+          badge.style.setProperty("height", "42px", "important");
+        }
+
+        // 2. Place the "6 / 500 today" quota pill right next to the logo with a gap
+        const allEls = Array.from(document.querySelectorAll("div, span, button, p"));
+        const quotaEl = allEls.find(el => el.children.length === 0 && el.textContent.includes("/ 500 today"));
+        if (quotaEl) {
+          const pill = quotaEl.closest("div, span") || quotaEl;
+          pill.style.setProperty("position", "fixed", "important");
+          pill.style.setProperty("top", "16px", "important");
+          pill.style.setProperty("left", "158px", "important");
+          pill.style.setProperty("z-index", "998", "important");
+          pill.style.setProperty("height", "42px", "important");
+          pill.style.setProperty("display", "inline-flex", "important");
+          pill.style.setProperty("align-items", "center", "important");
+          pill.style.setProperty("margin", "0", "important");
+        }
+
+        // 3. Move the Office / Squad toggle completely out of the top-left to the bottom center
+        const officeBtn = Array.from(document.querySelectorAll("button"))
+          .find(b => b.textContent.trim().toLowerCase() === "office");
+        if (officeBtn && officeBtn.parentElement) {
+          const switcher = officeBtn.parentElement;
+          switcher.style.setProperty("position", "fixed", "important");
+          switcher.style.setProperty("bottom", "10px", "important");
+          switcher.style.setProperty("top", "auto", "important");
+          switcher.style.setProperty("left", "50%", "important");
+          switcher.style.setProperty("transform", "translateX(-50%)", "important");
+          switcher.style.setProperty("z-index", "999", "important");
+          switcher.style.setProperty("margin", "0", "important");
+        }
+      }
+
+      // Run immediately, on load, and once more after a short delay in case React/JS renders late
+      arrange();
+      window.addEventListener("load", arrange);
+      setTimeout(arrange, 250);
+    })();
+  </script>
+
+
+  <script>
+    (function exactTopLeftFix() {
+      function run() {
+        const badge = document.getElementById("elira-brand-badge");
+        if (badge) {
+          badge.style.setProperty("position", "fixed", "important");
+          badge.style.setProperty("top", "14px", "important");
+          badge.style.setProperty("left", "14px", "important");
+          badge.style.setProperty("z-index", "10000", "important");
+          badge.style.setProperty("margin", "0", "important");
+        }
+
+        // Find the Office & Squad buttons and walk up to the pill container that holds BOTH
+        const btns = Array.from(document.querySelectorAll("button"));
+        const officeBtn = btns.find(b => b.textContent.trim().toLowerCase() === "office");
+        const squadBtn = btns.find(b => b.textContent.trim().toLowerCase() === "squad");
+
+        if (officeBtn && squadBtn) {
+          let pill = officeBtn.parentElement;
+          while (pill && !pill.contains(squadBtn)) {
+            pill = pill.parentElement;
+          }
+          if (pill && pill !== document.body) {
+            pill.style.setProperty("position", "fixed", "important");
+            pill.style.setProperty("top", "auto", "important");
+            pill.style.setProperty("bottom", "10px", "important");
+            pill.style.setProperty("left", "50%", "important");
+            pill.style.setProperty("transform", "translateX(-50%)", "important");
+            pill.style.setProperty("z-index", "9999", "important");
+            pill.style.setProperty("margin", "0", "important");
+          }
+        }
+      }
+      run();
+      setTimeout(run, 150);
+      setTimeout(run, 500);
+    })();
+  </script>
+
+</body>
+</html>

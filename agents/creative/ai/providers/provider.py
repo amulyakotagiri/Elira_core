@@ -18,7 +18,7 @@ class AIProvider(ABC):
         prompt: str,
         temperature: float = 0.7,
         max_tokens: int = 2048,
-    ) -> AIResponse:
+        image_data=None) -> AIResponse:
         """
         Generate a response from the provider.
         """

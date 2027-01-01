@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ELIRA — Living AI Office</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-squad: radial-gradient(circle at 50% 45%, #f4f8fb 0%, #e4edf5 55%, #dce7f2 100%);
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-solid: #ffffff;
+      --text: #1c242b;
+      --text-muted: #5a6977;
+      --primary: #0f766e;       /* Deep Sage Teal */
+      --primary-soft: #ccfbf1;
+      --accent: #d97706;        /* Warm Honey Amber */
+      --accent-soft: #fef3c7;
+      --border: rgba(28, 36, 43, 0.09);
+      --shadow: 0 18px 42px rgba(15, 38, 46, 0.14);
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: "Fraunces", Georgia, serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: var(--font-sans);
+      color: var(--text);
+      background: #f5efe6;
+    }
+
+    /* Full-Screen Office Diorama Layer */
+    #office-bg {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background-image: url("office_background/office_empty.png");
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      z-index: 1;
+      transition: opacity 0.6s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body.mode-squad #office-bg {
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.04);
+    }
+
+    /* Ambient sunlight shimmer over the office window */
+    .sunlight-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: radial-gradient(circle at 22% 18%, rgba(255, 250, 230, 0.24) 0%, transparent 45%);
+      animation: sunBreath 8s ease-in-out infinite alternate;
+      transition: opacity 0.5s ease;
+    }
+    body.mode-squad .sunlight-overlay { opacity: 0; }
+    @keyframes sunBreath {
+      0% { opacity: 0.5; }
+      100% { opacity: 1; }
+    }
+
+    /* Squad Mode Background & Orbital Rings */
+    #squad-bg {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-squad);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+      z-index: 0;
+    }
+    body.mode-squad #squad-bg { opacity: 1; }
+
+    .orbit-rings {
+      position: fixed;
+      left: 50%;
+      top: 48%;
+      transform: translate(-50%, -50%);
+      width: min(680px, 84vw);
+      height: min(680px, 84vw);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.55s ease;
+      z-index: 3;
+    }
+    body.mode-squad .orbit-rings { opacity: 1; }
+    .ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(15, 118, 110, 0.24);
+      animation: spinSlow 60s linear infinite;
+    }
+    .ring.r2 {
+      inset: 14%;
+      border-style: solid;
+      border-color: rgba(217, 119, 6, 0.2);
+      animation: spinSlow 45s linear infinite reverse;
+    }
+    .ring.r3 {
+      inset: 28%;
+      border-style: dashed;
+      border-color: rgba(15, 118, 110, 0.3);
+    }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+
+    /* Top Header */
+    .topbar {
+      position: fixed;
+      top: 16px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 40;
+      pointer-events: none;
+    }
+    .topbar > * { pointer-events: auto; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 999px;
+      box-shadow: 0 10px 26px rgba(15, 38, 46, 0.1);
+    }
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-soft);
+      animation: dotPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes dotPulse {
+      0%, 100% { box-shadow: 0 0 0 3px var(--primary-soft); }
+      50% { box-shadow: 0 0 0 7px rgba(15, 118, 110, 0.12); }
+    }
+    .brand h1 {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .quota-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 9px;
+      border-radius: 99px;
+    }
+
+    .top-actions { display: flex; gap: 10px; align-items: center; }
+    .pill-btn {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(15, 38, 46, 0.08);
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+    .pill-btn:hover { transform: translateY(-1px); border-color: var(--primary); }
+    .pill-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Interactive Stage & Beams */
+    #stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 10;
+    }
+    #beam-layer {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 8;
+    }
+    .beam-line {
+      stroke: var(--accent);
+      stroke-width: 2.5;
+      stroke-dasharray: 8 6;
+      fill: none;
+      animation: beamFlow 0.7s linear infinite;
+      filter: drop-shadow(0 0 6px rgba(217, 119, 6, 0.45));
+    }
+    @keyframes beamFlow { to { stroke-dashoffset: -28; } }
+
+    /* Animated Mini-Bot Sprites */
+    .bot-node {
+      position: fixed;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      z-index: 12;
+      user-select: none;
+      transition: left 2.4s cubic-bezier(0.37, 0, 0.63, 1),
+                  top 2.4s cubic-bezier(0.37, 0, 0.63, 1),
+                  transform 0.25s ease;
+      will-change: left, top, transform;
+    }
+    body.mode-squad .bot-node {
+      transition: left 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                  top 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.25s ease;
+    }
+    .bot-node:hover {
+      z-index: 30;
+      transform: translate(-50%, -54%) scale(1.1);
+    }
+
+    .bot-sprite-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: idleFloat var(--float-dur, 3.6s) ease-in-out var(--float-delay, 0s) infinite;
+    }
+    .bot-node.walking .bot-sprite-wrap {
+      animation: walkBob 0.42s ease-in-out infinite;
+    }
+    .bot-node.working .bot-sprite-wrap {
+      animation: activeBounce 0.55s ease-in-out infinite;
+    }
+
+    @keyframes idleFloat {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-6px) rotate(1.2deg); }
+    }
+    @keyframes walkBob {
+      0%, 100% { transform: translateY(0px) rotate(-3deg); }
+      50% { transform: translateY(-8px) rotate(3deg); }
+    }
+    @keyframes activeBounce {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-10px) scale(1.06); }
+    }
+
+    .bot-img {
+      width: 78px;
+      height: 78px;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 14px rgba(15, 38, 46, 0.26));
+      transition: transform 0.35s ease, filter 0.3s ease;
+      pointer-events: none;
+    }
+    .bot-node.flip .bot-img { transform: scaleX(-1); }
+    .bot-node.hub .bot-img {
+      width: 100px;
+      height: 100px;
+      filter: drop-shadow(0 16px 24px rgba(15, 118, 110, 0.35));
+    }
+    .bot-node.working .bot-img {
+      filter: drop-shadow(0 0 18px rgba(217, 119, 6, 0.7)) drop-shadow(0 14px 18px rgba(15, 38, 46, 0.25));
+    }
+    .bot-node.done .bot-img {
+      filter: drop-shadow(0 0 16px rgba(15, 118, 110, 0.65)) drop-shadow(0 12px 16px rgba(15, 38, 46, 0.22));
+    }
+
+    /* Ground Shadow beneath each floating bot */
+    .bot-shadow {
+      position: absolute;
+      bottom: -2px;
+      width: 44px;
+      height: 11px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(15, 38, 46, 0.28) 0%, transparent 72%);
+      pointer-events: none;
+    }
+    .bot-node.hub .bot-shadow { width: 60px; height: 14px; }
+
+    .bot-label {
+      margin-top: 2px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      box-shadow: 0 5px 12px rgba(15, 38, 46, 0.1);
+    }
+
+    /* Speech / Status Cloud above active bots */
+    .bot-cloud {
+      position: absolute;
+      bottom: calc(100% + 4px);
+      left: 50%;
+      transform: translateX(-50%) translateY(6px);
+      background: #1c242b;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 14px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+    .bot-node.working .bot-cloud,
+    .bot-node.done .bot-cloud {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+    .bot-node.done .bot-cloud { background: var(--primary); }
+
+    /* Bottom Dock (Composer + Office/Squad Toggle) */
+    .bottom-dock {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(680px, calc(100vw - 32px));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      z-index: 35;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    body.chat-drawer-open .bottom-dock {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-50%) translateY(20px);
+    }
+
+    .composer {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border);
+      padding: 8px 10px 8px 18px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+    }
+    .composer input {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: var(--text);
+    }
+    .composer button {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+    .composer button:hover { background: #0d9488; transform: translateY(-1px); }
+
+    .mode-switch {
+      display: flex;
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 999px;
+      box-shadow: 0 8px 22px rgba(15, 38, 46, 0.1);
+    }
+    .mode-switch button {
+      border: none;
+      background: transparent;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 6px 20px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .mode-switch button.active { background: var(--text); color: #fff; }
+
+    /* Isolated 1-on-1 Agent Chat Drawer */
+    #elira-chat-drawer {
+      position: fixed;
+      top: 72px;
+      right: 20px;
+      bottom: 20px;
+      width: min(410px, calc(100vw - 40px));
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      box-shadow: 0 24px 60px rgba(15, 38, 46, 0.2);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 60;
+      transform: translateX(120%);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #elira-chat-drawer.open { transform: translateX(0); }
+
+    .drawer-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fafaf9;
+    }
+    .drawer-head select {
+      flex: 1;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--text);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 10px;
+      outline: none;
+    }
+    .drawer-close {
+      border: none;
+      background: #f1f5f9;
+      color: var(--text);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    #drawer-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      max-width: 86%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      font-size: 13.5px;
+      line-height: 1.48;
+      white-space: pre-wrap;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--primary);
+      color: #fff;
+      border-bottom-right-radius: 5px;
+    }
+    .msg.assistant {
+      align-self: flex-start;
+      background: #f3f6f4;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 5px;
+    }
+
+    .drawer-foot {
+      padding: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      background: #fafaf9;
+    }
+    .drawer-foot input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .drawer-foot button {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 13px;
+      padding: 9px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+  
+    /* === CUTE FLOATING ANSWER CLOUD === */
+    #reply-cloud {
+      position: fixed;
+      z-index: 50;
+      width: min(360px, calc(100vw - 40px));
+      max-height: 290px;
+      padding: 16px 20px 18px;
+      background: #ffffff;
+      border-radius: 30px;
+      border: 2px solid rgba(15, 118, 110, 0.16);
+      box-shadow:
+        0 18px 44px rgba(15, 38, 46, 0.16),
+        inset 0 -6px 14px rgba(204, 251, 241, 0.55);
+      font-family: var(--font-sans);
+      color: var(--text);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      left: 50%;
+      top: 44%;
+      transform: translate(-50%, -50%) scale(0.96);
+      opacity: 0;
+      transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #reply-cloud.open {
+      display: flex;
+      opacity: 1;
+      transform: translate(-50%, -50%) scale(1);
+    }
+    #reply-cloud::before,
+    #reply-cloud::after {
+      content: "";
+      position: absolute;
+      background: #ffffff;
+      border-radius: 50%;
+      z-index: -1;
+    }
+    #reply-cloud::before { width: 54px; height: 42px; top: -18px; left: 32px; }
+    #reply-cloud::after  { width: 42px; height: 34px; top: -14px; right: 42px; }
+
+    .rc-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .rc-title {
+      font-weight: 800;
+      font-size: 12.5px;
+      color: var(--primary);
+      letter-spacing: 0.01em;
+    }
+    .rc-actions { display: flex; gap: 6px; align-items: center; }
+    .rc-btn {
+      border: none;
+      background: #f1f5f9;
+      color: var(--text);
+      border-radius: 99px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .rc-btn:hover { background: var(--primary-soft); color: var(--primary); }
+    .rc-body {
+      overflow-y: auto;
+      font-size: 13px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      padding-right: 4px;
+    }
+
+  
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(15, 38, 46, 0.14);
+    }
+
+  
+    /* === FIX: NEVER BLOCK CURSOR OR CLICKS === */
+    #office-bg,
+    #squad-bg,
+    .sunlight-overlay,
+    .orbit-rings,
+    #beam-layer,
+    .studio-grid {
+      pointer-events: none !important;
+    }
+
+    #reply-cloud:not(.open) {
+      display: none !important;
+      pointer-events: none !important;
+    }
+
+    #elira-chat-drawer:not(.open) {
+      pointer-events: none !important;
+    }
+
+    #stage,
+    .bot-node,
+    .topbar > *,
+    .bottom-dock,
+    .bottom-dock *,
+    #reply-cloud.open,
+    #elira-chat-drawer.open {
+      pointer-events: auto !important;
+    }
+
+    body, html {
+      cursor: default !important;
+      pointer-events: auto !important;
+    }
+
+    .bot-node, button, select, a {
+      cursor: pointer !important;
+    }
+
+    input, textarea {
+      cursor: text !important;
+    }
+
+  
+    .drawer-bot-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      object-fit: contain;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 2px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(15, 38, 46, 0.08);
+    }
+
+  </style>
+</head>
+<body class="mode-office">
+
+  <!-- Full-Screen Background Layers -->
+  <div id="squad-bg"></div>
+  <div id="office-bg"></div>
+  <div class="sunlight-overlay"></div>
+
+<div class="ring r2"></div>
+    <div class="ring r3"></div>
+  </div>
+
+  <!-- Animated SVG Handoff Beams -->
+  <svg id="beam-layer"></svg>
+
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-logo" src="office_background/logo.png" alt="ELIRA Logo" />
+      <h1>ELIRA</h1>
+      <span class="quota-badge" id="quotaBadge">Live</span>
+    </div>
+    <div class="top-actions">
+    </div>
+  </header>
+
+  <!-- Interactive Mini-Bot Stage -->
+  <main id="stage"></main>
+
+  <!-- Bottom Dock -->
+  <div class="bottom-dock">
+    <form class="composer" id="globalForm">
+      <input id="globalInput" type="text" placeholder="Ask ELIRA to coordinate your Mini-Bot Squad (e.g. Build a GST invoicing SaaS)..." autocomplete="off" />
+      <button type="submit">Send</button>
+    </form>
+    <div class="mode-switch">
+      <button type="button" class="active" data-mode="office">Office</button>
+      <button type="button" data-mode="squad">Squad</button>
+    </div>
+  </div>
+
+  <!-- Isolated 1-on-1 Chat Drawer -->
+  <aside id="elira-chat-drawer">
+    <div class="drawer-head">
+      <img id="drawerBotAvatar" class="drawer-bot-avatar" src="office_background/corp_fin.png" alt="Bot Avatar" />
+      <select id="drawerAgentSelect"></select>
+      <button type="button" class="drawer-close" id="drawerClose">×</button>
+    </div>
+    <div id="drawer-messages"></div>
+    <form class="drawer-foot" id="drawerForm">
+      <input id="drawerInput" type="text" placeholder="Message this agent..." autocomplete="off" />
+      <button type="submit">Send</button>
+    </form>
+  </aside>
+
+  <!-- Cute Floating Answer Cloud -->
+  <div id="reply-cloud" role="dialog" aria-live="polite">
+    <div class="rc-head">
+      <span class="rc-title" id="rcTitle">ELIRA</span>
+      <div class="rc-actions">
+        <button type="button" class="rc-btn" id="rcOpenHistory" title="View full chat history">History</button>
+        <button type="button" class="rc-btn" id="rcClose" aria-label="Close">?</button>
+      </div>
+    </div>
+    <div class="rc-body" id="rcBody"></div>
+  </div>
+
+  <script>
+    const API_BASE = "http://127.0.0.1:8000";
+
+    // Exact mapping to your office_background/*.png files & isometric desk coordinates (%)
+    const BOTS = [
+      { id: "orchestrator",            label: "ELIRA",        img: "orchestrator.png",  hub: true,  ox: 49, oy: 52 },
+      { id: "research_agent",          label: "Research",     img: "research.png",      ox: 18, oy: 57 },
+      { id: "technical_engineer",      label: "Tech Eng",     img: "tech_eng.png",      ox: 32, oy: 36 },
+      { id: "strategy_agent",          label: "Strategy",     img: "strategy.png",      ox: 54, oy: 19 },
+      { id: "marketing_agent",         label: "Marketing",    img: "marketing.png",     ox: 66, oy: 35 },
+      { id: "planning_agent",          label: "Planning",     img: "planning.png",      ox: 79, oy: 49 },
+      { id: "sales_agent",             label: "Sales",        img: "sales.png",         ox: 67, oy: 65 },
+      { id: "personal_finance_agent",  label: "Personal Fin", img: "personal_fin.png",  ox: 54, oy: 77 },
+      { id: "creative_director",       label: "Creative",     img: "creative.png",      ox: 36, oy: 66 },
+      { id: "personal_agent",          label: "Assistant",    img: "assistant.png",     ox: 27, oy: 64 },
+      { id: "corporate_finance_agent", label: "Corp Fin",     img: "corp_fin.png",      ox: 74, oy: 57 },
+    ];
+
+    const stage = document.getElementById("stage");
+    const beamLayer = document.getElementById("beam-layer");
+    const drawer = document.getElementById("elira-chat-drawer");
+    const drawerSelect = document.getElementById("drawerAgentSelect");
+    const drawerMessages = document.getElementById("drawer-messages");
+    const drawerInput = document.getElementById("drawerInput");
+    const botNodes = {};
+    let currentMode = "office";
+    let activeBeams = [];
+
+    // 1. Render all bots onto the stage
+    BOTS.forEach((bot, idx) => {
+      const node = document.createElement("div");
+      node.className = "bot-node" + (bot.hub ? " hub" : "");
+      node.dataset.agent = bot.id;
+      node.style.left = bot.ox + "%";
+      node.style.top = bot.oy + "%";
+      node.style.setProperty("--float-dur", (3.2 + (idx % 4) * 0.45) + "s");
+      node.style.setProperty("--float-delay", (idx * -0.4) + "s");
+
+      node.innerHTML = `
+        <div class="bot-cloud">Working...</div>
+        <div class="bot-sprite-wrap">
+          <div class="bot-shadow"></div>
+          <img class="bot-img" src="office_background/${bot.img}" alt="${bot.label}" />
+        </div>
+        <div class="bot-label">${bot.label}</div>
+      `;
+
+      node.addEventListener("click", () => {
+        if (!bot.hub) openChatDrawer(bot.id);
+      });
+
+      stage.appendChild(node);
+      botNodes[bot.id] = { el: node, x: bot.ox, y: bot.oy, data: bot };
+
+      if (!bot.hub) {
+        const opt = document.createElement("option");
+        opt.value = bot.id;
+        opt.textContent = bot.label;
+        drawerSelect.appendChild(opt);
+      }
+    });
+
+    // 2. Office vs Squad View Switcher
+    function setMode(mode) {
+      currentMode = mode;
+      document.body.classList.toggle("mode-office", mode === "office");
+      document.body.classList.toggle("mode-squad", mode === "squad");
+      document.querySelectorAll(".mode-switch button").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === mode);
+      });
+
+      const specialists = BOTS.filter(b => !b.hub);
+      BOTS.forEach((bot) => {
+        const obj = botNodes[bot.id];
+        if (mode === "office") {
+          obj.x = bot.ox;
+          obj.y = bot.oy;
+        } else {
+          if (bot.hub) {
+            obj.x = 50;
+            obj.y = 48;
+          } else {
+            const i = specialists.indexOf(bot);
+            const angle = (i / specialists.length) * Math.PI * 2 - Math.PI / 2;
+            obj.x = 50 + Math.cos(angle) * 28;
+            obj.y = 48 + Math.sin(angle) * 30;
+          }
+        }
+        obj.el.style.left = obj.x + "%";
+        obj.el.style.top = obj.y + "%";
+      });
+    }
+
+    document.querySelectorAll(".mode-switch button").forEach(btn => {
+      btn.addEventListener("click", () => setMode(btn.dataset.mode));
+    });
+
+    // 3. Realistic Living Office Roaming (gentle walking around desks)
+    function startLivingOffice() {
+      setInterval(() => {
+        if (currentMode !== "office") return;
+        // Pick 2 random specialists to stroll slightly or visit the center hub
+        const specialists = BOTS.filter(b => !b.hub);
+        for (let k = 0; k < 2; k++) {
+          const bot = specialists[Math.floor(Math.random() * specialists.length)];
+          const obj = botNodes[bot.id];
+          if (obj.el.classList.contains("working")) continue;
+
+          // Occasionally walk near the central ELIRA hub, otherwise subtly shift near desk
+          const visitHub = Math.random() < 0.25;
+          const targetX = visitHub
+            ? 49 + (Math.random() * 14 - 7)
+            : bot.ox + (Math.random() * 6 - 3);
+          const targetY = visitHub
+            ? 52 + (Math.random() * 10 - 5)
+            : bot.oy + (Math.random() * 4 - 2);
+
+          obj.el.classList.toggle("flip", targetX < obj.x);
+          obj.el.classList.add("walking");
+          obj.x = targetX;
+          obj.y = targetY;
+          obj.el.style.left = targetX + "%";
+          obj.el.style.top = targetY + "%";
+
+          setTimeout(() => obj.el.classList.remove("walking"), 2400);
+        }
+      }, 2800);
+    }
+    // startLivingOffice(); // disabled: bots stay at desks until collaborating
+
+    // 4. Live SVG Collaboration Beams between bots
+    function updateBeams() {
+      beamLayer.innerHTML = "";
+      activeBeams.forEach(([fromId, toId]) => {
+        const a = botNodes[fromId]?.el.getBoundingClientRect();
+        const b = botNodes[toId]?.el.getBoundingClientRect();
+        if (!a || !b) return;
+        const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        line.setAttribute("class", "beam-line");
+        line.setAttribute("x1", a.left + a.width / 2);
+        line.setAttribute("y1", a.top + a.height / 2);
+        line.setAttribute("x2", b.left + b.width / 2);
+        line.setAttribute("y2", b.top + b.height / 2);
+        beamLayer.appendChild(line);
+      });
+      requestAnimationFrame(updateBeams);
+    }
+    updateBeams();
+
+    // 5. Choreographed Multi-Agent Collaboration Animation
+    function setBotState(id, state, text = "") {
+      const node = botNodes[id]?.el;
+      if (!node) return;
+      node.classList.remove("working", "done");
+      if (state) node.classList.add(state);
+      const cloud = node.querySelector(".bot-cloud");
+      if (cloud && text) cloud.textContent = text;
+    }
+
+    async function runCollaborationVisual(sequence) {
+      activeBeams = [];
+      for (const step of sequence) {
+        activeBeams = [["orchestrator", step.id]];
+        setBotState(step.id, "working", step.status);
+        await new Promise(r => setTimeout(r, 1500));
+        setBotState(step.id, "done", "Done ✓");
+      }
+      activeBeams = [];
+      setTimeout(() => {
+        sequence.forEach(s => setBotState(s.id, "", ""));
+      }, 2500);
+    }
+
+    const replyCloud = document.getElementById("reply-cloud");
+    const rcTitle = document.getElementById("rcTitle");
+    const rcBody = document.getElementById("rcBody");
+    let lastReplyAgent = null;
+
+    function showReplyCloud(agentId, text) {
+      const bot = BOTS.find(b => b.id === agentId);
+      lastReplyAgent = agentId;
+      rcTitle.textContent = bot ? bot.label : "ELIRA";
+      rcBody.textContent = text;
+      replyCloud.classList.add("open");
+    }
+
+    function hideReplyCloud() {
+      replyCloud.classList.remove("open");
+    }
+
+    document.getElementById("rcClose").addEventListener("click", hideReplyCloud);
+    document.getElementById("rcOpenHistory").addEventListener("click", () => {
+      hideReplyCloud();
+      if (lastReplyAgent && lastReplyAgent !== "orchestrator") {
+        openChatDrawer(lastReplyAgent);
+      }
+    });
+
+    // 6. Isolated 1-on-1 Chat Drawer (wired to your FastAPI /chat/{agent_id})
+    function openChatDrawer(agentId) {
+      drawerSelect.value = agentId;
+      drawer.classList.add("open");
+      document.body.classList.add("chat-drawer-open");
+      loadChatThread(agentId);
+      setTimeout(() => drawerInput.focus(), 180);
+    }
+
+    function closeChatDrawer() {
+      drawer.classList.remove("open");
+      document.body.classList.remove("chat-drawer-open");
+    }
+
+    document.getElementById("drawerClose").addEventListener("click", closeChatDrawer);
+    drawerSelect.addEventListener("change", () => loadChatThread(drawerSelect.value));
+
+    function appendMsg(role, content) {
+      const div = document.createElement("div");
+      div.className = "msg " + role;
+      div.textContent = content;
+      drawerMessages.appendChild(div);
+      drawerMessages.scrollTop = drawerMessages.scrollHeight;
+    }
+
+    async function loadChatThread(agentId) {
+      const botMeta = BOTS.find(b => b.id === agentId);
+      const avatarEl = document.getElementById("drawerBotAvatar");
+      if (avatarEl && botMeta) {
+        avatarEl.src = "office_background/" + botMeta.img;
+        avatarEl.alt = botMeta.label;
+      }
+      drawerMessages.innerHTML = "";
+      try {
+        const res = await fetch(`${API_BASE}/chat/${agentId}?session_id=default`);
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        const msgs = data.messages || data || [];
+        if (!msgs.length) {
+          appendMsg("assistant", `Hi! I'm ready. Ask me anything directly.`);
+        } else {
+          msgs.forEach(m => appendMsg(m.role === "user" ? "user" : "assistant", m.content));
+        }
+      } catch {
+        appendMsg("assistant", `Offline preview — start Uvicorn to sync persistent chat history.`);
+      }
+    }
+
+    document.getElementById("drawerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = drawerInput.value.trim();
+      if (!text) return;
+      const agentId = drawerSelect.value;
+      drawerInput.value = "";
+      appendMsg("user", text);
+      setBotState(agentId, "working", "Thinking...");
+      try {
+        const res = await fetch(`${API_BASE}/chat/${agentId}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt: text, session_id: "default" }),
+        });
+        const data = await res.json();
+        appendMsg("assistant", data.reply || data.final_output || JSON.stringify(data));
+        setBotState(agentId, "done", "Replied ✓");
+      } catch {
+        appendMsg("assistant", "Could not reach backend at http://127.0.0.1:8000.");
+        setBotState(agentId, "", "");
+      }
+    });
+
+    // 7. Global Orchestrator Bar (wired to /run ? replies in cute cloud, beams ONLY for multi-agent)
+    document.getElementById("globalForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("globalInput");
+      const prompt = input.value.trim();
+      if (!prompt) return;
+      input.value = "";
+
+      hideReplyCloud();
+      setBotState("orchestrator", "working", "Routing...");
+
+      try {
+        const res = await fetch(`${API_BASE}/run`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt }),
+        });
+        const data = await res.json();
+        setBotState("orchestrator", "", "");
+
+        const steps = Array.isArray(data.steps) ? data.steps : [];
+        const uniqueAgents = [...new Set(steps.map(s => s.agent_name).filter(Boolean))];
+        const primaryAgent = uniqueAgents[uniqueAgents.length - 1] || "orchestrator";
+
+        // ONLY animate collaboration beams when MULTIPLE agents actually worked together
+        if (uniqueAgents.length > 1) {
+          await runCollaborationVisual(
+            uniqueAgents.map(id => ({ id, status: "Collaborating..." }))
+          );
+        } else if (uniqueAgents.length === 1) {
+          setBotState(uniqueAgents[0], "done", "Answered ?");
+          setTimeout(() => setBotState(uniqueAgents[0], "", ""), 2200);
+        }
+
+        // Show answer in the cute floating cloud (keep side drawer closed!)
+        showReplyCloud(primaryAgent, data.final_output || "Done!");
+      } catch {
+        setBotState("orchestrator", "", "");
+        showReplyCloud("orchestrator", "Could not reach backend at http://127.0.0.1:8000.");
+      }
+    });
+  </script>
+</body>
+</html>

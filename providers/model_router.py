@@ -19,7 +19,7 @@ class ModelRouter:
         """Register an explicit ordered list of providers: [primary, fallback1, ...]."""
         self.providers[capability] = list(providers)
 
-    def generate(self, capability: str, prompt: str):
+    def generate(self, capability: str, prompt: str, image_data=None):
         chain = self.providers.get(capability)
         if not chain:
             raise RuntimeError(f"No provider registered for '{capability}'.")

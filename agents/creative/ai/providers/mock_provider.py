@@ -1,4 +1,4 @@
-﻿from ai.providers.provider import AIProvider
+from ai.providers.provider import AIProvider
 from ai.response import AIResponse
 
 
@@ -13,7 +13,7 @@ class MockProvider(AIProvider):
         prompt: str,
         temperature: float = 0.7,
         max_tokens: int = 2048,
-    ) -> AIResponse:
+    image_data=None) -> AIResponse:
 
         return AIResponse(
             success=True,

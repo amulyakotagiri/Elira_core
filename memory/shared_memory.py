@@ -67,7 +67,7 @@ class SharedMemory:
                 rows = cur.fetchall()
         return [row[0] for row in rows if row[0] is not None]
 
-    def get_context_snapshot(self, limit_per_domain: int = 10) -> str:
+    def get_context_snapshot(self, limit_per_domain: int = 10, days=None, **kwargs) -> str:
         lines: List[str] = []
         for domain in self.DOMAINS:
             events = self.get_events(domain, limit=limit_per_domain)

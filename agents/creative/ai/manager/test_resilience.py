@@ -30,7 +30,7 @@ class FailingProvider(AIProvider):
         prompt,
         temperature=0.7,
         max_tokens=2048
-    ):
+    , image_data=None):
 
         print(
             f"   {self.name} intentionally failing..."
@@ -57,7 +57,7 @@ class SuccessfulProvider(AIProvider):
         prompt,
         temperature=0.7,
         max_tokens=2048
-    ):
+    , image_data=None):
 
         print(
             f"   {self.name} generating response..."

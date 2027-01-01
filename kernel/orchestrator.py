@@ -44,7 +44,7 @@ class ChiefOrchestrator:
             allowed_workspace=r"C:\Users\amuly\Downloads\Elira_core"
         )
 
-    def run(self, query: str, agent_sequence: list[str] | None = None) -> OrchestrationResult:
+    def run(self, query: str, agent_sequence: list[str] | None = None, image_data=None) -> OrchestrationResult:
         # 1. Security checks (fail fast before touching any model or agent)
         self.security.check_rate_limit()
         clean_query = self.security.sanitize_prompt(query)

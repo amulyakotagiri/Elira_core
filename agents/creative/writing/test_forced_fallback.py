@@ -28,7 +28,7 @@ class ForcedGroqFailureProvider(GroqProvider):
         prompt,
         temperature=0.7,
         max_tokens=2048
-    ):
+    , image_data=None):
 
         return AIResponse(
             success=False,
@@ -52,7 +52,7 @@ class ForcedHuggingFaceFailureProvider(HuggingFaceProvider):
         prompt,
         temperature=0.7,
         max_tokens=2048
-    ):
+    , image_data=None):
 
         return AIResponse(
             success=False,

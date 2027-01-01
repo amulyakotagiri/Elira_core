@@ -1,4 +1,4 @@
-﻿from ai.providers.provider import AIProvider
+from ai.providers.provider import AIProvider
 
 from ai.providers.ollama.client import OllamaClient
 
@@ -22,7 +22,7 @@ class OllamaProvider(AIProvider):
         prompt: str,
         temperature: float = 0.7,
         max_tokens: int = 2048,
-    ) -> AIResponse:
+    image_data=None) -> AIResponse:
 
         try:
 

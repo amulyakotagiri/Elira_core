@@ -1,4 +1,4 @@
-﻿from ai.providers.provider import AIProvider
+from ai.providers.provider import AIProvider
 
 from ai.providers.openrouter.client import OpenRouterClient
 from ai.providers.openrouter.parser import OpenRouterParser
@@ -29,7 +29,7 @@ class OpenRouterProvider(AIProvider):
 
         max_tokens: int = 2048,
 
-    ) -> AIResponse:
+    image_data=None) -> AIResponse:
 
         try:
 

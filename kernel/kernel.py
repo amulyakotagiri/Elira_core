@@ -21,6 +21,7 @@ from agents.planning.planning_agent import PlanningAgent
 from agents.research.research_agent import ResearchAgent
 from kernel.agent_router import AgentRouter
 from kernel.orchestrator import ChiefOrchestrator
+from kernel.tenant import TenantManager, PLAN_LIMITS
 from providers.groq_provider import GroqProvider
 
 
